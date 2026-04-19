@@ -1,0 +1,31 @@
+#password scrambling for protection
+def scramble_password(password):
+    """this changes the vowels to respective numbers
+    people who gain access to see the text file cant easily crack the password
+    unless they know how it's done"""
+    replacements = {'a': '1', 'e': '2', 'i': '3', 'o': '4', 'u': '5',
+                 'A': '6', 'E': '7', 'I': '8', 'O': '9', 'U': '0'}
+
+    #entered password is reversed
+    reversed_password = password [::-1]
+
+    #placeholder for assembling scrambled password according to the replacements
+    scrambled_password = ""
+    for char in reversed_password:
+        if char in replacements:
+            #replacing
+            scrambled_password += replacements[char]
+        else:
+            scrambled_password += char
+    return scrambled_password
+
+#unscrambles scrambled password
+def unscramble_password(password):
+    replacements = {'a': '1', 'e': '2', 'i': '3', 'o': '4', 'u': '5',
+                    'A': '6', 'E': '7', 'I': '8', 'O': '9', 'U': '0'}
+
+    # Step 1: Replace characters
+    scrambled = ''.join(replacements.get(char, char) for char in password)
+
+    # Step 2: Reverse the scrambled result
+    return scrambled[::-1]

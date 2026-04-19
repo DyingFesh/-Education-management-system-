@@ -1,0 +1,10 @@
+E001|Book fair|10-03-2025|APU Atrium|RM500
+E002|Hackathon|19-03-2025|Auditorium 1, Level 7|RM2000
+E003|APU Boot camp|05-04-2025|FRIM|RM750
+E004|Career fair|21-04-2025|APU Atrium|RM3000
+E005|Infinity concept night|16-05-2025|APU ATRIUM|RM6000
+E006|Blood Donation Drive|30-05-2025|APU Atrium|RM750
+E007|International Colour Run|14-06-2025|Technology Park|RM400
+E008|Battle of the Bands|28-06-2025|APU Atrium|RM675
+E009|Robotics Final Year Project|03-07-2025|APU Atrium|RM450
+E010|Bollywood & Bhangra night|11-07-2025|APU Atrium|RM1500

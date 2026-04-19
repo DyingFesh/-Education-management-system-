@@ -1,0 +1,1014 @@
+from scramblepw import scramble_password
+def teacher_login():      #This function to allow the user to login in as the teacher to access the teacher's functions
+    print("Welcome to Teacher Portal!")
+    while True:
+        teacher_id = input("Please enter your teacher id: ").strip().upper()
+        teacher_password = input("Please enter your password: ")
+
+        found = False   #Help to determine if the teacher id exist or not
+
+        with open ('teacherpassword.txt', 'r') as password_file:
+            for line in password_file:
+                data = line.strip().split("|")
+                t_id, t_password = data     #this splits the data to teacher id and the password
+
+                if teacher_id == t_id:
+                    found = True
+                    if scramble_password(teacher_password) == t_password:
+                        print("Login successful!")
+                        return teacher_id
+                    else:
+                        print("Password does not match. Please try again.")
+
+        if not found:
+            print("Teacher ID not found. Please try again")
+
+def get_teacher_classes(teacher_id):
+    with open('teacher.txt', 'r') as file:
+        for line in file:
+            data = line.strip().split("|")
+            t_id, teacher_name, teacher_email, coursename, classcodes, mode = data
+
+            if teacher_id == t_id:
+                return classcodes.split(',')
+
+    return None
+
+def get_course_name(classcodes):        # this gets the course name and the class code according to the class code
+    with open('class.txt', 'r') as file:
+        course_details = [
+            (data[1], data[2])  # Extract Course Name & Class Name
+            for line in file
+            if (data := line.strip().split("|"))[0] in classcodes
+        ]
+
+    return course_details if course_details else None  # Return list or None
+
+def manage_class(classcodes, teacher_id):        #This function allows the user to create classes and delete class from the courses
+    while True:
+        print("\n=== Manage Classes ====\n1. Create Class\n2. Delete Class\n3. Back")
+        mclass_choice = input("Please enter your choice: ").strip()
+
+        if mclass_choice == "1":        #This is to create classes
+            print("\n=== Create Class ===\n")
+
+            enter_classcode = input("Please enter the class code for the new class: ").strip().upper()
+            coursename = input("Please enter the course name: ")
+            classname = input("Please enter the class name: ").title()
+            mandatory = input("Is the class mandatory?: ").strip().title()
+            desc = input("Please enter a description for the class: ").capitalize()
+            with open("class.txt", "a") as create:
+                create.write(f"\n{enter_classcode}|{coursename}|{classname}|{mandatory}|{desc}")
+            print("Class created successfully!")
+
+            updated_lines = []
+            teacher_found = False
+
+            with open("teacher.txt", "r") as file:
+                for line in file:
+                    data = line.strip().split("|")
+                    t_id, teacher_name, teacher_email, subject, classcodes, mode = data
+
+                    if teacher_id == t_id:
+                        teacher_found = True
+                        # Append new class code
+                        updated_classcodes = classcodes + "," + enter_classcode if classcodes else enter_classcode
+                        updated_lines.append(
+                            f"{t_id}|{teacher_name}|{teacher_email}|{subject}|{updated_classcodes}|{mode}\n")
+                    else:
+                        updated_lines.append(line)
+
+            if not teacher_found:
+                print("Teacher ID not found! The class was not assigned.")
+                return
+            else:
+                # Write back updated data to teacher.txt
+                with open("teacher.txt", "w") as file:
+                    file.writelines(updated_lines)
+
+            classcodes = get_teacher_classes(teacher_id)
+
+            cc_choice = input("\nPlease enter 1 to return, press any key to continue: ")
+
+            if cc_choice == "1":           #This option directs the user back to course management menu
+                print("\nReturning...")
+                break
+
+
+        elif mclass_choice == "2":  # This is to delete classes
+            print("\n=== Delete Class ====\n")
+            print(classcodes)
+            enter_classcode = input("Please enter the class code: ").strip().upper()
+
+            if enter_classcode not in classcodes:
+                print("Invalid Choice! Please try again!")
+                continue
+
+            found = False
+
+            with open("class.txt", "r") as file:  # Read the text file
+                lines = file.readlines()
+            with open("class.txt", "w") as classes:
+                for line in lines:
+                    datas = line.strip().split("|")
+                    if datas[0] == enter_classcode:  # Check if the class code matches
+                        found = True
+                        continue  # Skip writing this line (delete it)
+                    classes.write(line)
+
+            if found:
+                print("Class deleted successfully!")
+
+                updated_lines = []
+                with open("teacher.txt", "r") as file:
+                    for line in file:
+                        data = line.strip().split("|")
+                        t_id, teacher_name, teacher_email, subject, classcodes, mode = data
+                        class_list = classcodes.split(",")
+                        if enter_classcode in class_list:
+                            class_list.remove(enter_classcode)
+                            updated_classcodes = ",".join(class_list)  # Rejoin remaining class codes
+                            updated_line = f"{t_id}|{teacher_name}|{teacher_email}|{subject}|{updated_classcodes}|{mode}\n"
+                        else:
+                            updated_line = line  # Keep line unchanged if class is not found
+                        updated_lines.append(updated_line)
+
+                with open("teacher.txt", "w") as file:
+                    file.writelines(updated_lines)
+
+            else:
+                print("Class not found! Please try again.")
+
+            exit_choice = input("Please enter 1 to exit, press any key to continue: ")
+            if exit_choice == "1":  # This option directs the user back to course management menu
+                print("Returning...")
+                break
+
+        elif mclass_choice == "3":
+            print("\nReturning...")
+            break
+
+        else:
+            print("\nInvalid choice! Please try again!")
+
+def lesson_plan(classcodes):
+    while True:
+        print("\n=== Manage Lesson Plan ===\n1. Create Lesson Plan\n2. Delete Lesson Plan\n3. Back")
+        lp_choice = int(input("Please enter your choice: "))
+
+        if lp_choice == 1:      #This option allows the user to create lesson plan
+            print("\n")
+            print("---Create Lesson Plan ---")
+            print(classcodes)
+
+            enter_classcode = input("Please enter the class code: ").strip().upper()
+            if enter_classcode not in classcodes:
+                print("Invalid Choice! Please try again!")
+                continue
+
+            lesson_title = input("Please enter the lesson title: ").title()
+            lesson_duration = input("Please enter the lesson duration: ").strip().upper()
+            lesson_date = input("Please enter the lesson date: ").strip()
+            learning_objective = input("Please enter the learning objective: ").capitalize()
+            lesson_activities = input("Please enter the lesson activities: ").capitalize()
+
+            course_details = get_course_name([enter_classcode])
+            if course_details:
+                coursename, classname = course_details[0]  # Extract from the first tuple
+            else:
+                print("Class code not found in file! Please try again!")
+                continue
+
+            print(f"""
+===== Lesson Plan =====
+Class Code: {enter_classcode}
+Class Name: {classname}
+---------------------------
+Lesson Title: {lesson_title}
+Lesson Date: {lesson_date}
+Lesson Duration: {lesson_duration}
+---------------------------
+Learning Objective: {learning_objective}
+Learning Activities: {lesson_activities}
+                    """)
+            with open("LessonPlan.txt", "a") as Lesson_Plan:
+                Lesson_Plan.write(
+                    f"\n{enter_classcode}|{classname}|{lesson_date}|{lesson_title}|{lesson_duration}|{learning_objective}|{lesson_activities}")
+
+            e_choice = input("Press 1 to exit, press ay key to continue: ")  #This is to allow the user to choose whether they want to add more lesson plan or return to the course management menu
+            if e_choice == "1":
+                print("Returning...")
+                break
+
+        elif lp_choice == 2:        #This option allows the user to delete the lesson plan of their choosing
+                print("\n--- Delete Lesson Plan ---")
+                print(classcodes)
+
+                enter_classcode = input("Please enter the class code: ").strip().upper()
+                if enter_classcode not in classcodes:
+                    print("Invalid Choice! Please try again!")
+                    continue
+
+                lesson_title = input("Please enter your lesson title: ").capitalize()
+
+                found = False       #This is to detect if the data exist or not
+                with open("LessonPlan.txt", "r") as plan:
+                    lines = plan.readlines()
+
+                with open("LessonPlan.txt", "w") as plans:
+                    for line in lines:
+                        datas = line.strip().split("|")
+
+                        if datas[0] == enter_classcode and datas[3] == lesson_title:  #Check if all three identifiers match
+                            found = True
+                            continue  #Skip writing this line (delete it)
+                        plans.write(line)
+
+                if found:
+                    print("Lesson deleted successfully!")
+                else:
+                    print("Lesson not found! Please try again.")
+
+                exit_choice = input("Please enter 1 to exit, press any key to continue: ")
+
+                if exit_choice == "1":    #to allow user to choose to continue or return to the course management menu
+                    print("Returning...")
+                    break
+
+        elif lp_choice == 3:
+            print("\n")
+            print("Returning...")
+            break
+
+        else:
+            print("\nInvalid choice! Please try again!")
+
+def teacher_schedule(teacher_id, classcodes):     #this allows the user to create and delete schedule
+    while True:
+        print("\n=== Manage schedule ===\n1. Add a schedule\n2. Delete a Schedule\n3. Back")
+        ms_choice = input("Please enter your choice: ").strip()
+
+        if ms_choice == "1":       #this option allows the user to create schedule
+            print(classcodes)
+
+            enter_classcode = input("Please enter the class code: ").strip().upper()
+            if enter_classcode not in classcodes:
+                print("Invalid Choice! Please try again!")
+                continue
+
+            start_time = input("Please enter the starting time:").strip().upper()
+            end_time = input("Please enter the ending time: ").strip().upper()
+            day = input("Please enter the day of class: ").strip().upper()
+            print(f"""
+===== Schedule =====
+Teacher ID: {teacher_id}
+Class Code: {enter_classcode}
+-----------------------
+Starting Time: {start_time}
+Ending Time: {end_time}
+Day: {day}
+            """)
+            with open("TeacherSchedule.txt", "a") as schedule:
+                schedule.write(f"{teacher_id}|{enter_classcode}|{start_time}|{end_time}|{day}")
+            print("\nSchedule successfully added!")
+
+            exit_choice = input("Please enter 1 to exit, press any key to continue: ")
+
+            if exit_choice == "1":  # to allow user to choose to continue or return to the course management menu
+                print("Returning...")
+                break
+
+        elif ms_choice == "2":        #this allows the user to delete a schedule of their choosing
+            print(classcodes)
+
+            enter_classcode = input("Please enter the class code: ").strip().upper()
+            if enter_classcode not in classcodes:
+                print("Invalid Choice! Please try again!")
+                continue
+
+            day = input("Please enter the day of class: ").strip().upper()
+            found = False     #This is to detect if the data exist or not
+            with open("TeacherSchedule.txt.txt", "r") as file:
+                lines = file.readlines()
+
+            with open("TeacherSchedule.txt", "w") as schedule:
+                for line in lines:
+                    datas = line.strip().split("|")
+
+                    if datas[0] == teacher_id and datas[1] == enter_classcode and datas[
+                        4] == day:
+                        found = True
+                        continue  #Skip writing this line
+                    schedule.write(line)
+
+            if found:
+                print("Schedule deleted successfully!")
+            else:
+                print("Schedule not found! Please try again.")
+
+            exit_choice = input("Please enter 1 to exit, press any key to continue: ")
+
+            if exit_choice == "1":      #to allow user to choose to continue or return to the course management menu
+                print("Returning...")
+                break
+
+        elif ms_choice == "3":
+            print("\nReturning...")
+            break
+
+        else:
+            print("\nInvalid choice! Please try again!")
+
+def create_course_materials(classcodes):
+    while True:
+        print("\n=== Create Course Materials ===")
+        print("Please select the type of course material you would like to create: ")
+        print("1. Assignment\n2. Lecture Notes\n3. Announcement\n4. Back")
+
+        try:
+            ccm_choice = int(input("Please enter your choice: "))
+        except ValueError:
+            print("Invalid input. Please enter a number between 1 and 4.")
+            continue
+
+        if ccm_choice == 4:
+            print("\nReturning...")
+            break
+
+        if ccm_choice not in [1, 2, 3]:
+            print("Invalid choice. Please enter a valid option.")
+            continue
+
+        print(classcodes)
+
+        enter_classcode = input("Please enter the class code: ").strip().upper()
+        if enter_classcode not in classcodes:
+            print("Invalid Choice! Please try again!")
+            continue
+
+        course_material_types = ["Assignment", "Lecture Notes", "Announcement"]
+        filename = course_material_types[ccm_choice - 1]
+
+        content = "\n".join(input(f"Please enter the {filename} content (use # for a new line): ").split("#"))
+
+        try:
+            with open(f"Course Material/{enter_classcode} {filename}.txt", "w") as file:
+                file.write(content)
+            print(f"\n{filename} added successfully!")
+        except FileNotFoundError:
+            print("Error: The 'Course Material' directory does not exist. Please create it manually before running this script.")
+
+        exit_choice = input("Press 1 to return, press any key to continue: ").strip()
+        if exit_choice == "1":
+            print("\nReturning...")
+            break
+
+def update_course_materials(classcodes):
+    while True:
+        print("\n=== Update Course Materials ===")
+        print("Please select the type of course material you would like to update: ")
+        print("1. Assignment\n2. Lecture Notes\n3. Announcement\n4. Back")
+
+        try:
+            ucm_choice = int(input("Please enter your choice: "))
+        except ValueError:
+            print("Invalid input. Please enter a number between 1 and 4.")
+            continue
+
+        if ucm_choice == 4:
+            print("\nReturning...")
+            break
+
+        if ucm_choice not in [1, 2, 3]:
+            print("Invalid choice. Please enter a valid option.")
+            continue
+
+        print(classcodes)
+
+        enter_classcode = input("Please enter the class code: ").strip().upper()
+        if enter_classcode not in classcodes:
+            print("Class code not found in file! Please try again!")
+            continue
+
+        course_material_types = ["Assignment", "Lecture Notes", "Announcement"]
+        filename = course_material_types[ucm_choice - 1]
+        filepath = f"Course Material/{enter_classcode} {filename}.txt"
+
+        new_content = "\n".join(input(f"Please enter the {filename} content (use # for a new line): ").split("#"))
+
+        try:
+            with open(filepath, "a") as file:
+                file.write("\n" + new_content)  # Appends content with a newline
+            print(f"\n{filename} updated successfully!")
+        except FileNotFoundError:
+            print("Error: The file does not exist. Please check the class code and material type.")
+
+        exit_choice = input("Press 1 to return to the main menu, or any other key to update more: ").strip()
+        if exit_choice == "1":
+            print("\nReturning to main menu...")
+            return  # Ensures the function exits
+
+def manage_course_materials():
+    while True:
+        print("\n--- Manage Course Materials ---\n1.Create Course Material\n2.Update Course Materials\n3. Back")
+        mcm_choice = input("Please enter your choice: ").strip()
+
+        if mcm_choice == "1":
+            create_course_materials(classcodes)
+        elif mcm_choice == "2":
+            update_course_materials(classcodes)
+        elif mcm_choice == "3":
+            print("\nReturning...")
+            break
+        else:
+            print("\nInvalid choice! Please try again!")
+
+def manage_course():        #this complies the functions above and calls them according to the user options
+    while True:
+        print("\n--- Course Management ---\n1. Manage Class\n2. Lesson Plan\n3. Schedule\n4. Manage Course Materials\n5. Back")
+
+        mc_choice = input("Please enter your choice: ").strip()
+        if mc_choice == "1":    #this calls the class management function
+            manage_class(classcodes,teacher_id)
+
+        elif mc_choice == "2":      #This calls the lesson plan management function
+            lesson_plan(classcodes)
+
+        elif mc_choice == "3":      #This calls the schedule management function
+            teacher_schedule(classcodes, teacher_id)
+
+        elif mc_choice == "4":      #This calls the lecture notes management function
+            manage_course_materials()
+
+        elif mc_choice == "5":         #This option directs the teacher menu
+            print("\nReturning...")
+            break
+
+        else:
+            print("\nInvalid choice! Please try again!")
+
+def teacher_grade(classcodes):
+    while True:
+        print("\n--- Grading and assessment ---")
+        enter_studentid = input("Please enter the student ID (STU---): ").strip().upper()
+        student_found = False
+        student_in_class = False
+        student_name = ""
+
+        print("\nAvailable class codes:", classcodes)  # Debugging print
+        enter_classcode = input("Please enter the class code: ").strip().upper()
+
+        if enter_classcode not in classcodes:
+            print("Invalid class code! Please try again.")
+            continue
+
+        with open("student.txt", 'r') as students:
+            for line in students:
+                datas = line.strip().split("|")
+                studentid, studentname, age, gender, birthdate, coursename, classcodes_str = datas
+                class_list = classcodes_str.split(",")  # Split multiple class codes
+
+                if enter_studentid == studentid:
+                    student_found = True
+                    student_name = studentname
+                    if enter_classcode in class_list:
+                        student_in_class = True
+                    break  # Stop searching once found
+
+        if not student_found:
+            print("Student ID not found! Please try again.")
+            continue
+
+        if not student_in_class:
+            print(f"{student_name} is not enrolled in class {enter_classcode}. Please try again.")
+            continue
+
+        course_details = get_course_name([enter_classcode])  # Function to get class details
+
+        if not course_details:
+            print("Class code not found in records! Please try again")
+            continue
+
+        coursename, classname = course_details[0]  # Extract details
+
+        # Grade input
+        try:
+            assignment_grade = float(input("Please enter the assignment grade: "))
+            exam_grade = float(input("Please enter the exam grade: "))
+        except ValueError:
+            print("Invalid input! Grades must be numbers.")
+            continue
+
+        total_mark = assignment_grade + exam_grade
+
+        # GPA and Letter Grade Lookup
+        grade_scale = [
+            (20, 29, "1.00", "F"), (30, 39, "1.30", "F+"), (40, 49, "1.70", "D"),
+            (50, 54, "1.70", "C-"), (55, 59, "2.30", "C"), (60, 64, "2.70", "C+"),
+            (65, 69, "3.00", "B"), (70, 74, "3.30", "B+"), (75, 79, "3.70", "A"),
+            (80, 100, "4.00", "A+")
+        ]
+        gpa, letter_grade = "Invalid", "Invalid"
+        for low, high, g, lg in grade_scale:
+            if low <= total_mark <= high:
+                gpa, letter_grade = g, lg
+                break
+
+        print(f"""
+ ===== Grades =====
+ Student ID: {enter_studentid}
+ Student Name: {student_name}
+ Course Name: {coursename}
+ Class Code: {enter_classcode}
+ Class Name: {classname}
+ -------------------------
+ Assignment Grade: {assignment_grade}
+ Exam Grade: {exam_grade}
+ -------------------------
+ Total Marks: {total_mark}
+ GPA: {gpa}
+ Letter Grade: {letter_grade}
+        """)
+
+        feedback = input("Please enter your feedback to the student: ").capitalize()
+
+        # Save grade details
+        with open("grades.txt", "a") as grading:
+            grading.write(
+                f"\n{enter_studentid}||{enter_classcode}||{assignment_grade}||{exam_grade}||{total_mark}||{gpa}||{letter_grade}||{feedback}")
+
+        print("\nGrade added successfully!")
+
+        if input("Press 1 to return to the main menu, or any other key to update more: ").strip() == "1":
+            print("\nReturning to main menu...")
+            return
+
+def mark_attendance(classcodes):
+    while True:
+        studentid = input("Please enter the student ID (STU---): ").strip().upper()
+        print(classcodes)
+
+        enter_classcode = input("Please enter the class code: ").strip().upper()
+        if enter_classcode not in classcodes:
+            print("Invalid Choice! Please try again!")
+            continue
+
+        student_found = False
+        student_in_class = False
+
+        with open("student.txt", 'r') as students:
+            for line in students:
+                data = line.strip().split("|")
+                file_studentid, studentname, age,gender,birthdate, file_coursename, file_classcodes = data
+
+                if studentid == file_studentid:
+                    student_found = True
+                    # Convert the stored class codes into a list
+                    enrolled_classes = file_classcodes.split(",")
+                    if enter_classcode in enrolled_classes:
+                        student_in_class = True
+                    break  # Stop searching once student is found
+
+        if not student_found:
+            print("\nStudent ID not found! Please try again.")
+            continue
+
+        if not student_in_class:
+            print("\nThis student is not enrolled in the specified class! Please try again.")
+            continue
+
+        updated_lines = []
+        attendance_updated = False
+
+        with open("Attendance.txt", "r") as file:
+            lines = file.readlines()
+
+        for line in lines:
+            data = line.strip().split("|")
+
+            if data[0] == enter_classcode and data[1] == studentid:
+                attendance_mark = int(data[2]) + 1  # Increase attendance by 1
+                updated_lines.append(f"{enter_classcode}|{studentid}|{attendance_mark}\n")
+                attendance_updated = True
+            else:
+                updated_lines.append(line)  # Keep other lines unchanged
+
+        with open("Attendance.txt", "w") as attendance:
+            attendance.writelines(updated_lines)
+
+        if not attendance_updated:
+            with open("Attendance.txt", "a") as attendance:
+                attendance.write(f"{enter_classcode}|{studentid}|1\n")
+
+        print(f"\nAttendance marked successfully! {studentid} now has {attendance_mark} attendance marks.")
+
+        ma_exit = input("\nPress 1 to exit, or any key to continue: ").strip()
+        if ma_exit == "1":
+            print("\nReturning...")
+            break
+
+def student_attendance_report():        #this will generate the student's attendance report
+    while True:
+        check_studentid = input("Please enter the student id(STU---): ").strip().upper()
+        student_found = False  # This will help check if the student id exist or not
+
+        with open("Attendance.txt", "r") as check:              #Read the file to find the student
+            for line in check:
+                data = line.strip().split("|")
+                classcode, studentid, attendance_mark = data
+
+                if check_studentid == studentid:
+                    print(f"""
+        ===== Attendance Report =====
+        Student ID   : {studentid}
+        Class Code   : {classcode}
+        Attendance   : {attendance_mark}
+        ================================
+        """)
+                    student_found = True
+                    break  # Stop searching after finding the student
+
+        if not student_found:
+            print("\nStudent ID is not found please try again!")
+
+        ar_exit = input("Enter 1 to exit, enter any key to continue: ")     #this will return the user back to the attendance main  menu
+        if ar_exit == "1":
+            print("\nReturning...")
+            break
+
+def manage_attendance():        #complies and calls the functions related to attendance
+    while True:
+        print("\n--- Attendance Tracker ---\n1. Mark attendance\n2. Attendance Report\n3. Back")
+        at_choice = input("Please enter your choice: ")
+
+        if at_choice == "1":        #calls the mark attendance function
+            print("\n=== Mark Attendance ===")
+            mark_attendance(classcodes)
+
+        elif at_choice == "2":      #calls the attendance report function
+            print("\n=== Attendance Report ===")
+            student_attendance_report()
+
+        elif at_choice == "3":      #directs the user to the main menu
+            print("\nReturning...")
+            break
+
+def report_generation(classcodes):
+    while True:
+        print("\n===== Report Generation =====")
+        enter_studentid = input("Please enter the student ID(STU---): ").strip().upper()
+        print(classcodes)
+        enter_classcode = input("Please enter the class code: ").strip().upper()
+        if enter_classcode not in classcodes:
+            print("Invalid Choice! Please try again!")
+            continue
+
+        student_data = None
+        attendance_mark = "No attendance"  # Default value if no attendance record is found
+
+        with open("grades.txt", "r") as grades:     # Read grades.txt
+            for line in grades:
+                data = line.strip().split("|")
+                studentid, coursename, classcode, assignment_grade, exam_grade, total_marks, gpa, letter_grade, feedback = data
+
+                if studentid == enter_studentid and classcode == enter_classcode:
+                    student_data = data
+                    break  # Stop searching once found
+
+        with open("Attendance.txt", "r") as attendance:     # Read Attendance.txt
+            for line in attendance:
+                elements = line.strip().split("|")
+                att_classcode, att_studentid, att_mark = elements
+
+                if att_studentid == enter_studentid and att_classcode == enter_classcode:
+                    attendance_mark = att_mark  # Store attendance mark if found
+                    break  # Stop searching once found
+
+        with open("student.txt", "r") as student:
+            lines = student.readlines()
+            for line in lines:
+                data = line.strip().split("|")
+                if data[0].strip() == studentid:
+                    studentname = data[1]
+                    break
+
+        course_details = get_course_name([enter_classcode])
+
+        if course_details:
+            coursename, classname = course_details[0]  # Extract from the first tuple
+        else:
+            print("Class code not found in file! Please try again!")
+            continue
+
+        if student_data:
+            print(f"""
+===== Academic Report =====
+Student ID: {student_data[0]}
+Student Name: {studentname}
+-------------------------
+Course Name: {student_data[1]}
+Class Code: {student_data[2]}
+Class Name: {classname}
+-------------------------
+Assignment Grade: {student_data[3]}
+Exam Grade: {student_data[4]}
+-------------------------
+Total Marks: {student_data[5]}
+GPA: {student_data[6]}
+Letter Grade: {student_data[7]}
+Feedback: {student_data[8]}
+-------------------------
+Attendance Report: {attendance_mark}
+""")
+        else:
+            print("No records found for the given Student ID and Class Code.")
+
+        exit_choice = input("Enter 1 to exit, press any key to continue: ")
+        if exit_choice == "1":
+            print("\nReturning...")
+            break
+
+def student_enrolment(classcodes):  # Pass class codes as a parameter
+    while True:
+        print("\n--- Student Enrolment ---\n1. Enrol Student\n2. Remove Student\n3. Back")
+        enrolment_choice = input("Please enter your choice: ").strip()
+
+        if enrolment_choice == "1":
+            studentid = input("Please enter the student ID (STU---) to enrol: ").strip().upper()
+
+            found = False
+            updated_lines = []
+
+            with open("student.txt", "r") as enrol:
+                lines = enrol.readlines()
+                for line in lines:
+                    data = line.strip().split("|")
+
+                    if studentid == data[0]:
+                        found = True
+                        print("Student ID found!")
+
+                        enrolled_classcodes = data[-1].split(",") if data[-1] else []  # Prevent empty class list error
+
+                        print("Available Classes:", classcodes)
+                        enter_classcode = input(f"Please enter the class code to enroll {studentid} into: ").strip().upper()
+
+                        if enter_classcode not in classcodes:
+                            print("Invalid choice! Please try again.")
+                        elif enter_classcode in enrolled_classcodes:
+                            print(f"Student {studentid} is already enrolled in {enter_classcode}.")
+                        else:
+                            enrolled_classcodes.append(enter_classcode)  # Append the correct class code
+                            data[-1] = ",".join(enrolled_classcodes)  # Update class list
+                            print(f"Student {studentid} successfully enrolled in {enter_classcode}!")
+
+                    updated_lines.append("|".join(data))  # Ensure all student records remain
+
+            if not found:
+                print("Student ID not found. Please try again!")
+            else:
+                # Write the updated data back to the file
+                with open("student.txt", "w") as enrol:
+                    enrol.writelines([line + "\n" for line in updated_lines])  # Ensure proper formatting
+
+            exit_choice = input("Enter 1 to exit, press any key to continue: ")
+            if exit_choice == "1":
+                print("\nReturning...")
+                break
+
+
+        elif enrolment_choice == "2":  # Remove a student from a class
+            studentid = input("Please enter the student ID to remove from a class: ").strip().upper()
+
+            found = False
+            updated_lines = []
+
+            with open("student.txt", "r") as enrol:
+                lines = enrol.readlines()
+                for line in lines:
+                    data = line.strip().split("|")
+                    if studentid == data[0]:
+                        found = True
+                        print("Student ID found!")
+                        enrolled_classcodes = data[-1].split(",") if data[-1] else []
+                        print("\nYour Class Codes:", ", ".join(classcodes))
+                        enter_classcode = input(f"\nPlease enter the class code to remove {studentid} from: ").strip().upper()
+
+                        if enter_classcode not in classcodes:
+                            print("Invalid choice! You are not teaching this class.")
+
+                        elif enter_classcode not in enrolled_classcodes:
+                            print(f"{studentid} is NOT enrolled in {enter_classcode}.")
+
+                        else:
+                            enrolled_classcodes.remove(enter_classcode)
+                            data[-1] = ",".join(enrolled_classcodes)  # Update class list
+                            print(f"{studentid} has been removed from {enter_classcode}.")
+                    updated_lines.append("|".join(data))  # Store the student's updated data NO MATTER WHAT
+
+            if not found:
+                print(" Student ID not found. Please try again!")
+
+            else:
+                with open("student.txt", "w") as enrol:
+                    enrol.writelines([line + "\n" for line in updated_lines])
+
+            exit_choice = input("Enter 1 to exit, press any key to continue: ")
+            if exit_choice == "1":
+                print("\nReturning...")
+
+                break
+
+
+
+        elif enrolment_choice == "3":
+            print("\nReturning...")
+            break
+
+        else:
+            print("Invalid choice! Please try again!")
+
+# Generate chat file name according to IDs that are chatting
+def get_chat_filename(teacher_id, user2):
+    return f"{teacher_id}_{user2}.txt" if teacher_id < user2 else f"{user2}_{teacher_id}.txt"
+
+# Check if chat file exists
+def check_chat_existence(filename):
+    try:
+        with open(filename, "r"):
+            print("Chat found!\n")
+            return True
+    except FileNotFoundError:
+        return False
+
+# Display chat history
+def view_chat(filename):
+    try:
+        with open(filename, "r") as file:
+            print("\nChat History\n")
+            print(file.read().strip() or "[No messages yet]")  # If chat file exists but no messages are sent
+    except FileNotFoundError:
+        print("Chat file not found!")
+
+# Add more chats
+def chat_more(filename, user1):
+    try:
+        with open(filename, "r") as file:
+            print("\nChat History\n")
+            print(file.read().strip() or "[No messages yet]")  # Display previous messages before adding new ones
+    except FileNotFoundError:
+        print("Chat file not found!")
+
+    with open(filename, "a") as file:  # Open in append mode to add new messages
+        while True:
+            message = input("Enter message (or type 'q' to stop chatting): ").strip()
+            if message.lower() == "q":
+                print("Exiting chat...")
+                return  # Exit function properly
+            file.write(f"{user1} : {message}\n")
+
+# Erase chat history
+def erase_chat(filename):
+    try:
+        with open(filename, "r") as file:
+            print("\nChat History\n")
+            print(file.read().strip() or "[No messages yet]")
+    except FileNotFoundError:
+        print("Chat file not found!")
+        return
+
+    choice = input("Are you sure you want to erase your chat history? (Y/N): ").strip().upper()
+    while True:
+        if choice == "Y":
+            with open(filename, "w") as file:
+                file.write("")  # Clear file content
+            print("Chat history erased.")
+            return
+        elif choice == "N":
+            print("Exiting chat...")
+            return
+        else:
+            print("Invalid option, try again.")
+            choice = input("Are you sure you want to erase your chat history? (Y/N): ").strip().upper()
+
+# Function to check if an ID exists in any of the role files
+def id_exists(user_id, teacher="teacher.txt", staff="staff.txt", admin="admin.txt"):
+    files = [teacher, staff, admin]  # List of files to check
+    for file in files:
+        try:
+            with open(file, "r") as f:
+                lines = f.readlines()
+                for line in lines:
+                    id_data = line.strip().split("|")
+                    if id_data[0] == user_id:
+                        return True  # ID found
+        except FileNotFoundError:
+            continue  # If a file doesn't exist, move to the next one
+    return False  # ID not found in any file
+
+# Get sender and receiver info
+def get_sender_receiver(teacher="teacher.txt", staff="staff.txt", admin="admin.txt"):
+    while True:
+        print("\n--- Obtaining Sender & Receiver Information ---")
+        user1 = teacher_id
+        user2 = input("Who would you like to chat with? (Enter ID or type 'q' to quit): ").strip()
+        if user2.lower() == "q":
+            print("Exiting...")
+            return  # Stop the function
+
+        if id_exists(user1, teacher, staff, admin) and id_exists(user2, teacher, staff, admin):
+            print("Users verified! Entering chatroom...\n")
+            chatroom_menu(user1, user2)  # Proceed to chat
+        else:
+            print("One or both user IDs do not exist. Please try again.")
+
+
+# Chatroom menu (Loop added)
+def chatroom_menu(user1, user2):
+    filename = get_chat_filename(user1, user2)
+
+    # Create a new chat if it doesn't exist
+    if not check_chat_existence(filename):
+        create = input("\nNo chat found. Would you like to create a new chat? (Y/N): ").strip().upper()
+        if create == "Y":
+            open(filename, "w").close()  # Creates empty file
+            print("New chat created!")
+        else:
+            print("Chat creation cancelled. Returning to main menu...")
+            return  # Go back to main menu
+
+    # Chatroom menu loop
+    while True:
+        print(
+            "\n----------------------------- Welcome to Chatroom -----------------------------\n"
+            "Please enter desired operation [1-4]:\n"
+            "1. View chat\n2. Send a message\n3. Delete chat history\n4. Exit to main menu")
+
+        while True:
+            try:
+                chatroom_menu_choice = int(input("Option: "))
+                if 1 <= chatroom_menu_choice <= 4:
+                    break  # Valid choice, exit loop
+                else:
+                    print("Invalid option, try again between 1-4 only.")
+            except ValueError:
+                print("Invalid input, enter a number.")
+
+        if chatroom_menu_choice == 1:
+            view_chat(filename)
+        elif chatroom_menu_choice == 2:
+            chat_more(filename, user1)
+        elif chatroom_menu_choice == 3:
+            erase_chat(filename)
+        else:
+            print("Returning to obtain sender receiver id...\n")
+            return  # Exit back to `get_sender_receiver()`
+
+
+def teacher_menu(teacher_id):
+    while True:
+        teacher_choice = int(input("""
+ ----- TEACHER MENU -----
+1. Course Management
+2. Student Enrolment
+3. Grading and Assessment
+4. Attendance Tracking 
+5. Report Generation
+6. Chatroom
+7. Exit
+Please enter your choice: """))
+
+        if teacher_choice == 1:
+            manage_course()
+
+        elif teacher_choice == 2:
+            student_enrolment(classcodes)
+
+        elif teacher_choice == 3:
+            teacher_grade(classcodes)
+
+        elif teacher_choice == 4:
+            manage_attendance()
+
+        elif teacher_choice == 5:
+            report_generation(classcodes)
+
+        elif teacher_choice == 6:
+            get_sender_receiver()
+
+        elif teacher_choice == 7:
+            print("Thank you for using teacher portal!\nExiting...")
+            exit()
+
+        else:
+            print("Invalid choice. Please try again.")
+
+teacher_id = teacher_login()  # Authenticate teacher
+if teacher_id:  # Ensure authentication is successful
+    classcodes = get_teacher_classes(teacher_id)
+    if classcodes:
+        teacher_menu(teacher_id)
+    else:
+        print("No assigned classes found.")
+else:
+    print("Invalid login.")

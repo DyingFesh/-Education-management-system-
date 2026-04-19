@@ -1,0 +1,20 @@
+teacherID|classcode|start_time|end_time|day
+BSE01|Entrepreneurship|Business|Monday|10:45|12:15
+CSM01|Introduction to Programming|Computer Science|Monday|13:00|14:30
+CSE01|Artificial Intelligence and Machine Learning|Computer Science|Monday|14:45|16:15
+SCM01|Chemistry|Science|Tuesday|09:00|10:30
+SCE01|Biology|Science|Tuesday|10:45|12:15
+CMM01|Fundamentals of Communication|Communications|Tuesday|13:00|14:30
+CME01|Persuasive Communication|Communications|Tuesday|14:45|16:15
+BSM02|Financial Accounting|Business|Wednesday|09:00|10:30
+BSE02|Business Analytics|Business|Wednesday|10:45|12:15
+CSM02|Data Structures and Algorithms|Computer Science|Wednesday|13:00|14:30
+CSE02|Cybersecurity|Computer Science|Wednesday|14:45|16:15
+SCM02|Physics|Science|Thursday|09:00|10:30
+SCE02|Mathematics for Scientists|Science|Thursday|10:45|12:15
+MDM01|Introduction to Journalism|Media|Thursday|13:00|14:30
+MDE01|Photography and Videography|Media|Thursday|14:45|16:15
+CMM02|Public Speaking|Communications|Friday|09:00|10:30
+CME02|Crisis Communication|Communications|Friday|10:45|12:15
+MDM02|Film and Television Production|Media|Friday|13:00|14:30
+MDE02|Social Media Strategies|Media|Friday|13:00|14:45

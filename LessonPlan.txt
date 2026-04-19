@@ -1,0 +1,28 @@
+STU001|+60123823283|axelbwood88@gmail.com|Sami Blackwood,Mother,+60133960412
+STU002|+60123920030|a.stout@gmail.com|Edward Stout,Father,+60123456152
+STU003|+60123481243|sadiesuong77@gmail.com|Ash Suong,Father,+60123757120
+STU004|+60123758323|aster_c123@gmail.com|Meredith Camryn,Mother,+60123260469
+STU005|+60123164191|rick.valle@gmail.com|Eva Valle,Guardian,+60123256583
+STU006|+60123456780|ethanholloway@gmail.com|David Holloway,Father,+60123456781  
+STU007|+60123456782|lenafairchild@gmail.com|Sarah Fairchild,Mother,+60123456783  
+STU008|+60123456784|jordanrivera@gmail.com|Michael Rivera,Father,+60123456785  
+STU009|+60123456786|sitiaminah@gmail.com|Aisha Aminah,Mother,+60123456787  
+STU010|+60123456788|milochen@gmail.com|Thomas Chen,Father,+60123456789  
+STU011|+60123456790|islakensington@gmail.com|Emily Kensington,Mother,+60123456791  
+STU012|+60123456792|darrenoakley@gmail.com|Robert Oakley,Father,+60123456793  
+STU013|+60123456794|zulkiflirahman@gmail.com|Hafiz Rahman,Father,+60123456795  
+STU014|+60123456796|felixnovak@gmail.com|Olivia Novak,Mother,+60123456797  
+STU015|+60123456798|emilywu@gmail.com|Jason Wu,Father,+60123456799  
+STU016|+60123456800|nurulizzah@gmail.com|Siti Izzah,Mother,+60123456801  
+STU017|+60123456802|charlottemercer@gmail.com|Sophia Mercer,Mother,+60123456803  
+STU018|+60123456804|liamodonnell@gmail.com|Patrick O’Donnell,Father,+60123456805  
+STU019|+60123456806|madeleinebrooks@gmail.com|Laura Brooks,Mother,+60123456807  
+STU020|+60123456808|hafizabdullah@gmail.com|Mohamad Abdullah,Father,+60123456809  
+STU021|+60123456810|chongweihan@gmail.com|Wei Han Sr.,Father,+60123456811  
+STU022|+60123456812|nurultizzati@gmail.com|Farah Tizzati,Mother,+60123456813  
+STU023|+60123456814|hakimabdullah@gmail.com|Rahim Abdullah,Father,+60123456815  
+STU024|+60123456816|farhanhakimi@gmail.com|Halim Hakimi,Father,+60123456817  
+STU025|+60123456818|mohdfaizal@gmail.com|Salman Faizal,Father,+60123456819  
+
+
+

@@ -1,0 +1,25 @@
+STU001|Axel Blackwood|19|Male|02/21/2006|Computer Science|CSM01,CSM02|Enrolled
+STU002|Annie Stout|22|Female|03/01/2003|Communications|CMM01,CMM02|Enrolled
+STU003|Sadie Suong|18|Female|14/07/2006|Media|MDM01,MDM02|Enrolled
+STU004|Aster Carwyn|17|Female|02/04/2005|Science|SCM01,SCM02|Enrolled
+STU005|Richard Valle|26|Male|24/07/1998|Business|BSM01,BSM02|Enrolled
+STU006|Ethan Holloway|25|Male|15/05/1999|Business|BSE01,BSE02|Graduated
+STU007|Lena Fairchild|21|Female|27/08/2003|Science|SCE01,SCE02|Enrolled
+STU008|Jordan Rivera|19|Male|03/10/2005|Media|MDE01,MDE02|Withdrawn
+STU009|Siti Aminah|24|Female|30/11/2000|Communications|CME01,CME02|Graduated
+STU010|Milo Chen|18|Male|12/06/2006|Computer Science|CSE01,CSE02|Enrolled
+STU011|Isla Kensington|23|Female|21/07/2001|Computer Science|CSM01,CSE01|Withdrawn
+STU012|Darren Oakley|26|Male|09/12/1998|Communications|CMM01,CME01|Graduated
+STU013|Zulkifli Rahman|17|Male|25/04/2007|Media|MDM01,MDE01|Enrolled
+STU014|Felix Novak|19|Male|14/09/2005|Science|SCM01,SCE01|Enrolled
+STU015|Emily Wu|24|Female|08/01/2000|Business|BSM01,BSE01|Graduated
+STU016|Nurul Izzah|18|Female|19/03/2006|Computer Science|CSM02,CSE02|Enrolled
+STU017|Charlotte Mercer|21|Female|10/02/2003|Communications|CMM02,CME02|Withdrawn
+STU018|Liam O’Donnell|26|Male|04/05/1998|Media|MDM02,MDE02|Graduated
+STU019|Madeline Brooks|22|Female|29/06/2002|Science|SCM02,SCE02|Enrolled
+STU020|Hafiz Abdullah|19|Male|07/07/2005|Business|BSM02,BSE02|Withdrawn
+STU021|Chong Wei Han|19|Male|30/10/2005|Business|BSM01,BSE02|Enrolled
+STU022|Nurul Izzati|21|Female|10/02/2003|Computer Science|CSM02,CSE01|Enrolled
+STU023|Hakim Abdullah|24|Male|03/03/2000|Computer Science|CSM01,CSM02|Enrolled
+STU024|Farhan Hakimi|21|Male|28/04/2003|Science|SCM01,SCE02|Enrolled
+STU025|Mohd Faizal|23|Male|29/08/2001|Business|BSM02,BSE01,BSM01|Enrolled

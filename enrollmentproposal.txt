@@ -1,0 +1,10 @@
+T001|Hana Kim|hanakim@outlook.com|Business|BSM01,BSM02|Full-time
+T002|Mei Ling Wong|meimeiling@gmail.com|Business|BSE01,BSE02|Part-time
+T003|Tan Wei Sheng|weisheng@gmail.com|Media|MDM01,MDM02|Full-time
+T004|Farah Hanim Binti Zulkifli|farahhanim@gmail.com|Media|MDE01,MDE02|Full-time
+T005|Ravi Chandran|ravi80@yahoo.com|Computer Science|CSM01,CSM02|Full-time
+T006|Josefino Dela Cruz|josefinocruz@outlook.com|Computer Science|CSE01,CSE02|Full-time
+T007|Josephine Lim|limjosephine@outlook.com|Science| SCM01,SCM02|Part-time
+T008|Takeshi Sato|takeshisato@gmail.com|Science|SCE01,SCE02|Part-time
+T009|Siti Aisyah Binti Rahman|sitiaisyah@gmail.com|Communications|CMM01,CMM02|Full-time
+T010|Arun Kumar Subramaniam|arunkumar@outlook.com|Communications|CME01,CME02|Full-time

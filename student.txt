@@ -1,0 +1,991 @@
+from scramblepw import scramble_password
+#Function to retrieve student information from "student.txt" file
+def getstudentinfo(currentstudentid):
+    with open("student.txt", "r") as file:
+        for line in file:
+            data = line.strip().split("|")
+            studentid, studentname, studentage, studentgender, studentdob, studentcourse, studentclass, enrollmentstat = data  #Assign variables to data inside the file
+
+            if studentid == currentstudentid:  #Return the data that aligns with the entered student ID
+                return studentname, studentage, studentgender, studentdob, studentcourse, studentclass, enrollmentstat
+
+#Function to retrieve student contact information from "studentcontact.txt" file
+def getstudentcontact(currentstudentid):
+    with open("studentcontact.txt", "r") as file:
+        for line in file:
+            data = line.strip().split("|")
+            studentid, studentnum, studentemail, studentemergency = data  #Assign variables to data inside the file
+
+            if studentid == currentstudentid:  #Return the data that aligns with the entered Student ID
+                return studentnum, studentemail, studentemergency
+            
+#Function to retrieve class information from "class.txt" file
+def getclassinfo(currentstudentclasses):
+    classinfo = []
+    with open("class.txt", "r") as file:
+        for line in file:
+            data = line.strip().split("|")
+            classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data inside the file
+            classinfo.append((classcode, coursename, classname, mandatory, classdesc)) #Add all data into "classinfo" list
+
+    classcodes = []
+    codes = currentstudentclasses.split(",") #Split the current student classes data into a list at every ","
+    for code in codes:
+        classcodes.append(code.strip()) #Add all data into "classcodes" list
+    
+    return classinfo, classcodes
+
+#Function to retrieve teacher information from "teacher.txt" file            
+def getteacherinfo():
+    teacherinfo = []
+    with open("teacher.txt", "r") as file:
+        for line in file:
+            data = line.strip().split("|")
+            teacherid, teachername, teacheremail, teachercourse, teacherclasses, teacherstatus = data  #Assign variables to data inside the file
+            teacherinfo.append((teacherid, teachername, teacheremail, teachercourse, teacherclasses, teacherstatus)) #Add all data into "teacherinfo" list
+    return teacherinfo
+
+#Function to retrieve exam schedules from "examschedule.txt" fi
+def getexamschedule(currentstudentclasses):
+    examschedule = []
+    with open("examschedule.txt") as file:
+        next(file)
+        for line in file:
+            data = line.strip().split("|")
+            classcode, examdate, examtime, examhall = data
+
+            if classcode in currentstudentclasses:
+                examschedule.append((classcode, examdate, examtime, examhall))
+        return examschedule
+    
+#Function to retrieve student grades information from "grades.txt" file
+def getgrades(currentstudentid):
+    gradesinfo = []
+    with open("grades.txt", "r") as file:
+        for line in file:
+            data = line.strip().split("|")
+            studentid, coursename, classcode, assignmentgrade, examgrade, finalgrade, gpa, lettergrade, feedback = data #Assign variables to data inside the file
+
+            if studentid == currentstudentid: #Return the data that aligns with the entered student ID
+                gradesinfo.append((studentid, classcode, lettergrade, assignmentgrade, examgrade, finalgrade, gpa)) #Add all data into "gradesinfo" list
+        return gradesinfo
+
+#Function to display the Student Login page
+def studentlogin():
+    while True:
+        print(f"Welcome to the Student Portal!")
+        currentstudentid = input("\nPlease input your student ID: ").strip().upper()
+        currentstudentpassword = input("Please input your password: ").strip()
+
+        found = False  #Flag to check if the Student ID has been found
+
+        with open("studentpassword.txt", "r") as file:
+            for line in file:
+                data = line.strip().split("|")
+                studentid, studentpassword = data #Assign variables to data inside the file
+                currentstudentid = currentstudentid.upper()
+
+                if studentid == currentstudentid: #Retrieve the data line that contains the entered student ID
+                    found = True
+                    if studentpassword == scramble_password(currentstudentpassword): #Check if the entered password matches the password recorded in the text file
+                        print("\nLogin successful!")
+                        return currentstudentid, currentstudentpassword
+
+                    else:
+                        print("\nPassword does not match. Please try again.\n") #Print error message if password is wrong and loop back
+                        continue
+
+        if not found:
+            print("\nStudent ID not found. Please try again.\n") #Print error message if student ID cannot be found
+            continue
+
+#Function to display the Student Profile page
+def studentprofile(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency):
+    while True:
+        emergencyname, emergencyrel, emergencynum = currentstudentemergency.split(",") #Split and assign variables to the data from the student emergency contact information 
+
+        print("\nPROFILE")
+        print("Student Information")
+        print(f"> Student ID: {currentstudentid}")
+        print(f"> Name: {currentstudentname}")
+        print(f"> Age: {currentstudentage}")
+        print(f"> Gender: {currentstudentgender}")
+        print(f"> Date of Birth: {currentstudentdob}")
+        print(f"> Course: {currentstudentcourse}")
+        print(f"\nStudent Contact Details")
+        print(f"> Phone Number: {currentstudentnum}")
+        print(f"> Email Address: {currentstudentemail}")
+        print(f"> Emergency Contact: {emergencyname}, {emergencyrel}")
+        print(f"{len("> Emergency Contact: ") * " "}{emergencynum}\n")
+        print("Update Student Details")
+        print("1. Update password")
+        print("2. Update phone number")
+        print("3. Update email")
+        print("4. Update emergency contact")
+
+        try:
+            choice = int(input("\nPlease enter your the index of the update you wish to make or enter 0 to return to main menu: "))
+        except ValueError: #Handle errors from non integer inputs
+            input("Invalid option. Input has to be a number between 0-1. Please try again. ")
+            continue
+
+        #Run the function to return to the student menu
+        if choice == 0:
+            return
+        
+        #Run the function to update the user's password
+        elif choice == 1:
+            currentstudentpassword = updatepassword(currentstudentid, currentstudentpassword)
+            leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        #Run the function to update the user's phone number
+        elif choice == 2:
+            currentstudentnum = updatephonenum(currentstudentid, currentstudentnum)
+            leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        #Run the function to update the user's email address
+        elif choice == 3:
+            currentstudentemail = updateemail(currentstudentid, currentstudentemail)
+            leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        #Run the function to update the user's emergency contact information
+        elif choice == 4:
+            currentstudentemergency = updateemergency(currentstudentid, currentstudentemergency)
+            leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        #Handle inputs that are out of range
+        else:
+            input("Invalid option. Please try again. ")
+            continue
+
+#Function to update password in Student Profile page
+def updatepassword(currentstudentid, currentstudentpassword):
+    while True:
+        #Security measure to prevent unauthorized password changes by verifying the user's current password
+        oldpass = input("\nPlease enter your old password: ")
+        newpass = input("Please enter your new password (alphabets and symbols only): ")
+
+        with open("studentpassword.txt", "r") as file:
+            data = file.readlines()
+
+        updateddata = []
+        passwordupdated = False #Flag to check if password has been updated
+
+        for line in data:
+            parts = line.strip().split("|")
+            
+            if parts[0] == currentstudentid: #Retrieve the data line that contains the entered student ID
+                if oldpass == currentstudentpassword: #Check if user passed the password verification
+                    parts[1] = scramble_password(newpass) #Replace the old password with the new one
+                    currentstudentpassword = newpass #Update the value of "currentstudentpassword"
+                    passwordupdated = True
+                    print("\nPassword successfully changed!")
+
+                else:
+                    print("\nOld password is incorrect.")
+                    print("Please contact an administrator for support.")
+                    leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+                    return
+            
+            updateddata.append("|".join(parts))  #Add all data including updated password to the "updateddata" array
+
+        #Rewrite file using "updateddata" array
+        if passwordupdated:
+            with open("studentpassword.txt", "w") as file:
+                file.write("\n".join(updateddata) + "\n")
+            return currentstudentpassword
+
+#Function to update phone number in Student Profile page
+def updatephonenum(currentstudentid, currentstudentnum):
+    while True:
+        newnum = input("\nPlease enter your new phone number (Example: +601XXXXXXXXX): ")
+        newnum = "".join(newnum.split()) #Remove any whitespaces, whether it is in the front, back or in between the string, in case of inputs such as "+6011 234 5678"
+                                         #This is done by splitting the input at all whitespaces and then joining it back together
+
+        if len(newnum) != 12 or newnum[:4] != "+601": #Check if the format of the phone number entered is corect
+            print("Invalid phone number format.")
+            print("Kindly follow the phone number format in the example given. Please try again.")
+            continue
+
+        else: 
+            if newnum != currentstudentnum: #Check if the entered phone number is the same as the user's current phone number
+                with open("studentcontact.txt", "r") as file:
+                    data = file.readlines()
+
+                updateddata = []
+                numupdated = False #Check if phone number has been updated to prevent mistakenly rewriting the file
+
+                for line in data:
+                    parts = line.strip().split("|")
+                    
+                    if parts[0] == currentstudentid: #Retrieve the data line that contains the entered student ID
+                        parts[1] = newnum #Replace the old phone number with the new one
+                        currentstudentnum = newnum #Update the value of "currentstudentnum"
+                        numupdated = True
+                        print(f"\nPhone number successfully changed to {currentstudentnum}.")
+                    
+                    updateddata.append("|".join(parts)) #Add all data including updated password to the "updateddata" array
+
+                #Rewrite file using "updateddata" array
+                if numupdated:
+                    with open("studentcontact.txt", "w") as file:
+                        file.writelines("\n".join(updateddata) + "\n")
+                    return currentstudentnum
+
+            else:
+                print(f"{currentstudentnum} is already your current phone number. Please try again.")
+                continue
+
+#Function to update email address in Student Profile page        
+def updateemail(currentstudentid, currentstudentemail):
+    while True:
+        newemail = input("\nPlease enter your new email address (Example: XXXXXXXX@gmail.com): ").strip()
+        
+        if newemail[-10:] != "@gmail.com":
+            print("Invalid email address format.")
+            print("Kindly follow the email address format in the example given. Please try again.")
+            continue
+    
+        else:
+            if newemail != currentstudentemail: #Check if the entered email address is the same as the user's current email address
+                with open("studentcontact.txt", "r") as file:
+                    data = file.readlines()
+
+                updateddata = []
+                emailupdated = False #Check if email has been updated to prevent mistakenly rewriting the file
+
+                for line in data:
+                    parts = line.strip().split("|")
+                    
+                    if parts[0] == currentstudentid: #Retrieve the data line that contains the entered student ID
+                        parts[2] = newemail #Replace the old email address with the new one
+                        currentstudentemail = newemail #Update the value of "currentstudentemail"
+                        emailupdated = True
+                        print(f"\nEmail address successfully changed to {currentstudentemail}.")
+                    
+                    updateddata.append("|".join(parts)) #Add all data including updated password to the "updateddata" array
+
+                #Rewrite file using "updateddata" array
+                if emailupdated:
+                    with open("studentcontact.txt", "w") as file:
+                        file.writelines("\n".join(updateddata) + "\n")
+                    return currentstudentemail
+
+            else:
+                print(f"\n{currentstudentemail} is already your current email address. Please try again.")
+                continue
+
+#Function to update emergency contact information in Student Profile page  
+def updateemergency(currentstudentid, currentstudentemergency):
+    while True:
+        emergencyname, emergencyrel, emergencynum = currentstudentemergency.split(",") #Split and assign variables to the data from the student emergency contact information 
+
+        newemergencyname = input("\nPlease enter the name of your new emergency contact: ").title()
+
+        print("\n1. Father")
+        print("2. Mother")
+        print("3. Brother")
+        print("4. Sister")
+        print("5. Grandfather")
+        print("6. Grandmother")
+        print("7. Uncle")
+        print("8. Aunt")
+        print("9. Guardian")
+        print("10. Other (Please specify)")
+
+        relationships = ["Father", "Mother", "Brother", "Sister", "Grandfather", "Grandmother", "Uncle", "Aunt", "Guardian"]
+
+        try:
+            choice = int(input("Please select the relationship you have with your emergency contact: "))
+        except ValueError: #Handle errors from non integer inputs
+            print("Invalid choice. Input has to be a number from 0-10. Please try again.")
+            continue
+
+        #Use the "relationships" list to assign the correct relationship to "newemergencyrel"
+        if 0 < choice < 10:
+            newemergencyrel = relationships[choice - 1]
+            print(newemergencyrel)
+        #Get the user input for the custom relationship option
+        elif choice == 10:
+            newemergencyrel = input("Please specify your relationship with your emergency contact: ") #Get user input for custom relationship with emergency contact
+        else:
+            print("Invalid option. Please try again.")
+            continue
+    
+        newemergencynum = input("\nPlease enter the phone number of your emergency contact (Example: +601XXXXXXXXX): ").strip()
+        
+        if len(newemergencynum) != 12 or newemergencynum[:4] != "+601": #Check if the format of the phone number entered is corect
+            print("Invalid phone number format. Kindly follow the phone number format in the example given. Please try again.")
+            continue
+
+        #Check if at least one of new emergency contact details are different from the old details
+        if newemergencyname != emergencyname or newemergencyrel != emergencyrel or newemergencynum != emergencynum:
+            with open("studentcontact.txt", "r") as file:
+                data = file.readlines()
+
+            updateddata = []
+            emergencyupdated = False  #Check if emergency contact information has been updated to prevent mistakenly rewriting the file
+
+            for line in data:
+                parts = line.strip().split("|")
+                
+                if parts[0] == currentstudentid: #Retrieve the data line that contains the entered student ID
+                    parts[3] = f"{newemergencyname},{newemergencyrel},{newemergencynum}" #Replace the old emergency contact information with the new ones, seperated by ","
+                    currentstudentemergency = f"{newemergencyname},{newemergencyrel},{newemergencynum}" #Update the value of "currentstudentemergency"
+                    emergencyupdated = True
+                    print(f"Emergency contact successfully changed to {newemergencyname} ({newemergencyrel}).")
+                
+                updateddata.append("|".join(parts))  #Add all data including updated password to the "updateddata" array.
+
+            if emergencyupdated:
+                with open("studentcontact.txt", "w") as file:
+                    file.writelines("\n".join(updateddata) + "\n") #Rewrite file using "updateddata" array
+                return currentstudentemergency
+            
+            else:
+                print("\nUnable to change emergency contact. Please contact an administrator for support.")
+                leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        else:
+            print(f"{emergencyname} ({emergencyrel}) is already your emergency contact.")
+            leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+        
+#Function to organize the timetable data in chronological order
+def sorttimetable():
+    timetabledata = []
+    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+    timetablesorted = False #Check if the timetable has been sorted
+
+    with open("studenttimetable.txt", "r") as file:
+        next(file)
+        for line in file:
+            data = line.strip().split("|")
+            timetabledata.append(data) 
+
+    #Compare each element in "timetabledata" with every subsequent element in the list.
+    for i in range(len(timetabledata)): 
+        for j in range(i + 1, len(timetabledata)):
+            classday1 = days.index(timetabledata[i][3]) #Store the position of the day of the first class in the "days" list
+            classday2 = days.index(timetabledata[j][3]) #Store the position of the day of the second class in the "days" list
+            classtime1 = timetabledata[i][4] #Store the time of the first class
+            classtime2 = timetabledata[j][4] #Store the time of the second class
+
+            if classday1 > classday2 or (classday1 == classday2 and classtime1 > classtime2): #Check if "classday1" is bigger than "classday2", or check if "classtime1" is bigger than "classtime2" if the values of "classday1" are the same as "classday2"
+                timetabledata[i], timetabledata[j] = timetabledata[j], timetabledata[i] #Swap the positions of the data so that it is in order
+                timetablesorted = True
+
+    if timetablesorted:
+        updateddata = []
+        for data in timetabledata:
+            updateddata.append("|".join(data))  #Format the data to be stored into the text file by splitting the data using "|", then add it into the "updateddata" list
+        with open("studenttimetable.txt", "w") as file: #Rewrite the text file with the new modified data
+            for line in updateddata:
+                file.write(line + "\n")
+    return days
+
+#Function to display the Student Timetable page
+def displaytimetable(currentstudentcourse, currentstudentclasses):
+    days = sorttimetable() #Call the function to ensure the timetable is organized in chronological order beforehand and retrieve the "days" list
+
+    monday = []
+    tuesday = []
+    wednesday = []
+    thursday = []
+    friday = []
+
+    print("\nTIMETABLE")
+
+    with open("studenttimetable.txt", "r") as file:
+        next(file)
+        for line in file:
+            data = line.strip().split("|")
+            classcode, classname, coursename, day, starttime, endtime = data
+
+            #Retrieve the data lines that contains the current student's courses and classes
+            if coursename == currentstudentcourse and classcode in currentstudentclasses:
+                if day == "Monday":
+                    monday.append((classcode, classname, starttime, endtime))
+                elif day == "Tuesday":
+                    tuesday.append((classcode, classname, starttime, endtime))
+                elif day == "Wednesday":
+                    wednesday.append((classcode, classname, starttime, endtime))
+                elif day == "Thursday":
+                    thursday.append((classcode, classname, starttime, endtime))
+                elif day == "Friday":
+                    friday.append((classcode, classname, starttime, endtime))
+
+    timetable = [monday, tuesday, wednesday, thursday, friday]
+
+    for i in range(len(days)):
+        if i > 0:  #Add a blank line before all the days, except for Monday
+            print("\n")
+
+        print(f"{days[i]}") #Print the day's name (Ex: Monday)
+
+        if timetable[i]: #Check if there is timetable data in "timetable" for that specific day
+            for classcode, classname, starttime, endtime in timetable[i]: #Assign variables to the timetable data in "timetable"
+                print(f"{starttime} - {endtime} | {classcode} {classname}")
+
+        else:
+            print("No classes scheduled.")
+
+    leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+#Function to view details of a specific class from Class List page.
+def viewclassdetails(currentstudentid, currentstudentcourse, currentstudentclasses):
+    while True:
+        classinfo, classcodes = getclassinfo(currentstudentclasses)
+        teacherinfo = getteacherinfo()
+
+        enteredcode = input("\nEnter any class code to view additional details or enter 0 to return to main menu: ")
+
+        found = False #Flag to check if the class code has been found
+
+        if enteredcode.strip() == "0": #"0" is used instead of 0 because input is not taken as an integer to account for alphabet characters in class codes
+            studentmenu(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        else:
+            for data in teacherinfo:
+                teacherid, teachername, teacheremail, teachercourse, teacherclasses, teacherstatus = data  # Assign variables to data inside the file
+                teacherclasses = teacherclasses.split(",")  #Retrieve the class codes for the teacher by splitting "teacherclasses" at every ","
+                if enteredcode.upper() in teacherclasses:  #Retrieve the name of the lecturer that is assigned to that specific class
+                    lecturername = teachername
+
+            with open("class.txt", "r") as file:
+                for line in file:
+                    data = line.strip().split("|")
+                    classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data inside the file
+
+                    if enteredcode.strip().upper() == classcode: #Retrieve the data line that contains the entered class code
+                        found = True
+                        print(f"\n{classcode} {classname}")
+                        print(f"> Course: {coursename}")
+                        print(f"> Lecturer: {lecturername}")
+
+                        classdesc = classdesc.split(".") #Split the class description at the "."
+                        for i in classdesc:
+                            
+                            if classdesc.index(i) < 1:
+                                front = "> Description: "
+
+                            else:
+                                front = len("> Description: ") * " "
+
+                            if i.strip(): #Check if data exists, preventing empty strings after the fullstop from being counted, which causes a fullstop to be printed onto the next line after the description
+                                print(f"{front}{i.strip()}.") #Print the class description and add the period back to the sentence
+                            
+                        #Check if student is already enrolled in the class
+                        if classcode in currentstudentclasses: 
+                            while True:
+                                print("\nYou are already enrolled in this class.")
+                                returntoclass(currentstudentid, currentstudentcourse, currentstudentclasses)
+                            
+                        #Give the student the option to enroll in the class if they are eligible and not already enrolled in it
+                        else:
+                            if currentstudentcourse == coursename: #Check if students are eligible to enrol for the course
+                                print("\n1. Enrol in this class")
+                                print("0. Return to class list")
+
+                                choice = int(input("\nPlease enter your choice: "))
+
+                                if choice == 0:
+                                    displayclasses(currentstudentid, currentstudentcourse, currentstudentclasses)
+
+                                #Enrol the student in the class
+                                if choice == 1:
+                                    updateddata = []
+
+                                    with open("student.txt", "r") as file:
+                                        data = file.readlines()
+
+                                        classupdated = False  #Check if password has been updated to prevent mistakenly rewriting the file
+
+                                        for line in data:
+                                            parts = line.strip().split("|")
+                                            studentid, studentname, studentage, studentgender, studentdob, studentcourse, studentclass = parts
+
+                                            if parts[0] == currentstudentid: #Retrieve the data line that contains the entered student ID
+                                                currentstudentclasses += f",{enteredcode.strip().upper()}" #Add the new class code into "currentstudentclasses" with the correct format
+                                                print(currentstudentclasses)
+                                                parts[6] += f",{enteredcode.strip().upper()}" 
+                                                classupdated = True
+                                                print("\nSuccessfully enrolled in this class!")
+                                                
+                                            updateddata.append("|".join(parts))  #Add all data including the class code for the newly enrolled class to the "updateddata" array.
+                                        
+                                        if classupdated:
+                                            with open("student.txt", "w") as file:
+                                                file.write("\n".join(updateddata) + "\n") #Rewrite file using "updateddata" array
+                                            
+                                            returntoclass(currentstudentid, currentstudentcourse, currentstudentclasses)
+
+                                else:
+                                    print("Invalid option. Please try again.")
+                                    continue
+
+                            else:
+                                print("\nYou are not eligible to enrol for this class.")
+                                returntoclass(currentstudentid, currentstudentcourse, currentstudentclasses)
+
+            if not found:
+                print("Class code not found. Please try again.")
+                continue
+
+#Function to display all classes in the Class List page.
+def displayclasses(currentstudentid, currentstudentcourse, currentstudentclasses):
+    classinfo, classcodes = getclassinfo(currentstudentclasses) 
+
+    found = False
+
+    print("\nCLASSES")
+    print("Enrolled Classes")
+    for data in classinfo:
+        classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data inside the file
+        if classcode in classcodes and coursename == currentstudentcourse: #Print all classes that the student is enrolled in
+            print(f"{classcode} | {classname}")
+    
+    print("\nAvailable Elective Classes")
+
+    for data in classinfo:
+        classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data inside the file
+        if mandatory.strip() == "No" and classcode not in classcodes and coursename == currentstudentcourse: #Print all classes that the student is not enrolled in that are not mandatory and are from the student's course
+            print(f"{classcode} | {classname}")
+            found = True
+
+    if found == False:
+        print("No classes found.")
+
+    viewclassdetails(currentstudentid, currentstudentcourse, currentstudentclasses) #Call function to view further class details
+
+def sortannouncements():
+    announcementdata = []
+    announcementsorted = False #Check if the timetable has been sorted
+
+    with open("announcement.txt", "r") as file:
+        for line in file:
+            data = line.strip().split("|")
+            announcementtitle, announcementdate, announcementcontent = data
+            announcementdate = announcementdate.strip().split("/")
+            announcementdata.append((announcementtitle, announcementdate, announcementcontent))
+
+        for i in range(len(announcementdata)): 
+            for j in range(i + 1, len(announcementdata)):
+                day1 = announcementdata[i][1][0] #Store the day of the first announcement
+                day2 = announcementdata[j][1][0] #Store the day of the second announcement
+                month1 = announcementdata[i][1][1] #Store the month of the first announcement
+                month2 = announcementdata[j][1][1] #Store the day of the second announcement
+                year1 = announcementdata[i][1][2] #Store the year of the first announcement
+                year2 = announcementdata[j][1][2] #Store the year of the second announcement
+
+                if year1 < year2 or (year1 == year2 and month1 < month2) or (year1 == year2 and month1 == month2 and day1 < day2): #Check which date is smaller
+                    announcementdata[i], announcementdata[j] = announcementdata[j], announcementdata[i] #Swap the positions of the data so that it is in order
+                    announcementsorted = True
+
+        if announcementsorted:
+            updateddata = []
+            for data in announcementdata:
+                updateddata.append("|".join((data[0], "/".join(data[1]), data[2])))  #Format the data to be stored into the text file by splitting the data using "|", then add it into the "updateddata" list
+            with open("announcement.txt", "w") as file: #Rewrite the text file with the new modified data
+                for line in updateddata:
+                    file.write(line + "\n")
+        return
+  
+#Function to display the Announcements page
+def displayannouncements():
+    while True:
+        sortannouncements()
+
+        announcements = []
+        index = 1
+
+        print("\nANNOUNCEMENTS")
+        with open("announcement.txt", "r") as file:
+            for line in file:
+                data = line.strip().split("|")
+                announcementtitle, announcementdate, announcementcontent = data #Assign variables to data inside the file
+                print(f"{index}. {announcementdate} - {announcementtitle}") #Print all announcements in the text file
+                announcements.append((announcementtitle, announcementdate, announcementcontent)) #Add all data into the "announcements" list
+                index += 1
+
+            try:
+                choice = int(input("\nPlease enter the index of the announcement you wish to view or enter 0 to return to main menu: "))
+            except ValueError: #Handle non integer inputs
+                print(f"Invalid option. Input has to be a number between 0-{index}. Please try again.")
+                continue
+
+            if choice == 0:
+                return
+
+            elif 0 < choice <= len(announcements): #Check if the user input is within the range of the number of announcements
+                selectedannouncement = announcements[choice - 1] #Minus the value of "choice" by 1 to ensure it aligns with the index of the "announcements" list
+                announcementtitle, announcementdate, announcementcontent = selectedannouncement #Assign variables to data
+                announcementcontent = announcementcontent.split("#") #Split the announcement content at every "#" to allow staff to format announcements and create spacing using the "#" symbol
+
+                #Print announcement details and announcement content
+                print(f"\n{announcementtitle}")
+                print(f"Uploaded on {announcementdate}\n")
+                for i in announcementcontent: #For loop is used to account for the data that is stored in a list due to the ".split("#")""
+                    print(i)
+                
+                input("\n< Return to Announcement List ")
+                continue
+
+            else:
+                print("Invalid option. Please try again.")
+        
+#Function to download course materials
+def downloadcoursematerial(currentstudentid, currentstudentcourse, currentstudentclasses):
+    while True:
+        classinfo, classcodes = getclassinfo(currentstudentclasses)
+        classlist = []
+
+        print("\nCOURSE MATERIAL")
+        print("Enrolled Classes")
+        index = 1
+        for data in classinfo: 
+            classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data inside the file
+            if classcode in classcodes and coursename == currentstudentcourse: #Print all classes that the student is enrolled in
+                print(f"{index}. {classcode} {classname}") 
+                classlist.append(classcode) #Add the data into "classlist" list
+                index += 1
+
+        try:
+            choice = int(input("\nPlease enter the index of the class you wish to download course material for or enter 0 to return to main menu: "))
+        except ValueError: #Handle non integer inputs
+            input(f"Invalid option. Input has to be a number between 0-{index}. Please try again. ")
+            continue
+
+        if 0 < choice <= len(classlist): #Check if the user input is within the range of the number of classes in the list
+            chosenclasscode = classlist[choice - 1] #Minus the value of "choice" by 1 to ensure it aligns with the index of the "classlist" list
+
+            coursematerials = ["Lecture Notes", "Assignment", "Announcement"]
+
+            print(f"\nCourse Materials for {chosenclasscode}")
+            print("1. Lecture Notes")
+            print("2. Assignment")
+            print("3. Announcement")
+            
+            try:
+                choice = int(input("\nPlease enter the course material you wish to download or enter 0 to return to class selection: "))
+            except ValueError: #Handle non integer inputs
+                print("Invalid choice. Input has to be a number between 0-3. Please try again.")
+                continue
+
+            if 0 < choice <= len(coursematerials): #Check if the user input is within the range of the number of course materials in the list
+                chosencoursematerial = coursematerials[choice - 1] #Minus the value of "choice" by 1 to ensure it aligns with the index of the "coursematerials" list
+                downloadname = input("Please enter the file name you wish to use: ")
+
+                for data in classinfo:
+                    classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data inside the file
+                    if classcode.upper() == chosenclasscode.upper(): #Retrieve the data line that contains the entered class code
+                        try:
+                            with open(f"Course Material/{classcode} {chosencoursematerial}.txt") as file: #Retrieve the content from the file the user has chosen to download
+                                content = file.readlines()
+
+                            with open(f"Downloads/{downloadname}.txt", "w") as downloadedfile:
+                                downloadedfile.writelines(content) #Write the content from the chosen file into a new file and save it into the "Downloads" folder
+
+                            print(f"\nDownload success!")
+                            print(f"The downloaded file can be found in the Downloads folder.")
+                            input("\n< Return to Course Materials page ")
+                            continue
+
+                        #Handle the error where the file that the user wants to download does not exist yet
+                        except FileNotFoundError:
+                            print("\nThis course material hasn't been uploaded by the designated lecturer.")
+                            input("\n< Return to Course Materials page ")
+                            continue
+
+            elif choice == 0:
+                continue
+
+            else:
+                print("Invalid option. Please try again.")
+                continue
+
+        elif choice == 0:
+            return
+
+        else:
+            input("Invalid option. Please try again. ")
+            continue
+
+
+#Function to display exam schedule
+def displayexamschedule():
+    classinfo, classcodes = getclassinfo(currentstudentclasses)
+    examschedule = getexamschedule(currentstudentclasses)
+
+    found = False #Flag to check if class code has been found
+    index = 1
+
+    print("\nEXAM SCHEDULE")
+
+    for data in classinfo:
+        classcode, coursename, classname, mandatory, classdesc = data #Assign variables to data
+
+        for exam in examschedule:
+            examclasscode, examdate, examtime, examhall = exam #Assign variables to data
+
+            if examclasscode.upper() == classcode.upper(): #Retrieve data in the exam schedule text file with classes that the student is enrolled in
+
+                print(f"{index}. {examclasscode} {classname}")
+                print(f"   > Date: {examdate}")
+                print(f"   > Time: {examtime}")
+                print(f"   > Location: {examhall}\n")
+                index += 1
+                found = True
+
+    if not found:
+        print("\nExam schedule has not been released yet. \n")
+        leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+    leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+#Function to display the Grades page
+def displaygrades(currentstudentid, currentstudentname, currentstudentcourse, currentstudentclasses):
+    while True:
+        classinfo, classcodes = getclassinfo(currentstudentclasses)
+        gradesinfo = getgrades(currentstudentid)
+
+        print("\nGRADES")
+        print(f"Student ID: {currentstudentid}")
+        print(f"Student Name: {currentstudentname}")
+        print(f"Course: {currentstudentcourse}")
+
+        index = 1
+
+        for classdata in classinfo:
+            classcode, coursename, classname, mandatory, classdesc = classdata #Assign variables to data inside the file
+
+            if classcode in classcodes: #Retrieve the data aligns with the class codes of the classes the student is enrolled in
+                print(f"\n{index}. {classcode} {classname}")
+
+                index += 1 
+                found = False #Flag to check if the Student ID has been found
+
+                for gradedata in gradesinfo:
+                    studentid, gradeclasscode, lettergrade, assignmentgrade, examgrade, finalgrade, gpa = gradedata #Assign variables to data inside the list
+
+                    if classcode.upper() == gradeclasscode.upper(): #Retrieve the grades data that aligns with the class codes of the classes the student is enrolled in
+                        print(f"   > Letter Grade: {lettergrade}")
+                        print(f"   > Assignment Grade: {assignmentgrade}")
+                        print(f"   > Exam Grade: {examgrade}")
+                        print(f"   > Final Grade: {finalgrade}")
+                        print(f"   > GPA: {gpa}")
+                        found = True
+
+                if not found:
+                    print("   No results found.")
+
+        print("\n1. Download Grades Report")
+        print("0. Return to Main Menu")
+
+        try:
+            choice = int(input("\nPlease enter your choice: "))
+        except:
+            input("Invalid choice. Input has to be a number from 0-1. Please try again. ")
+            continue
+
+        if choice == 0:
+            studentmenu(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        #Download Grades Report and save it into the Downloads Folder 
+        elif choice == 1:
+            with open(f"Downloads/Grades Report for {currentstudentid} {currentstudentname}.txt", "w") as file:
+                file.write("GRADES REPORT")
+                file.write(f"\nStudent ID: {currentstudentid}")
+                file.write(f"\nStudent Name: {currentstudentname}")
+                file.write(f"\nCourse: {currentstudentcourse}\n")
+
+                index = 1
+
+                for classdata in classinfo:
+                    classcode, coursename, classname, mandatory, classdesc = classdata
+
+                    if classcode in classcodes:
+                        file.write(f"\n{index}. {classcode} {classname}\n")
+
+                        index += 1 
+                        found = False #Flag to check if the Student ID has been found                       
+
+                        for gradedata in gradesinfo:
+                            studentid, gradeclasscode, lettergrade, assignmentgrade, examgrade, finalgrade, gpa = gradedata
+
+                            if classcode.upper() == gradeclasscode.upper():
+                                file.write(f"   > Letter Grade: {lettergrade}\n")
+                                file.write(f"   > Assignment Grade: {assignmentgrade}\n")
+                                file.write(f"   > Exam Grade: {examgrade}\n")
+                                file.write(f"   > Final Grade: {finalgrade}\n")
+                                file.write(f"   > GPA: {gpa}\n")
+                                found = True
+
+                        if not found:
+                            file.write("   No results found.\n")
+
+                print("\nDownload success!")
+                print("The downloaded file can be found in the Downloads folder.")
+                leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+        else:
+            input("Invalid choice. Please try again. ")
+            continue
+
+#Function to display Feedback page
+def studentfeedback(currentstudentid, currentstudentname, currentstudentcourse):
+    while True:
+        print("\nFEEDBACK")
+        print("What would you like to submit feedback on?")
+        print("1. Course Content")
+        print("2. Lecturer Performance")
+        print("3. Examination Quality")
+        print("4. Facilities and Resources")
+        print("5. Student Affairs")
+        print("6. Other (Please specify)\n")
+
+        try:
+            choice = int(input("Please enter your choice or enter 0 to return to main menu: "))
+        except ValueError: #Handle non integer errors
+            input("Invalid option. Input has to be a number between 0-6. Please try again.")
+            continue
+
+        feedbackcategories = ["Course Content", "Lecturer Performance", "Examination Quality", "Facilities and Resources", "Student Affairs"]
+
+        if 1 <= choice <= len(feedbackcategories): #Check if the user input is within the range of the number of feedback categories in the list
+            feedbackcategory = feedbackcategories[choice - 1] #Minus the value of "choice" by 1 to ensure it aligns with the index of the "feedbackcategories" list
+
+        elif choice == 6:
+            feedbackcategory = input("Please specify the subject of your feedback: ") #Get user input for custom feedback category
+
+        elif choice == 0:
+            return
+
+        else:
+            input("Invalid option. Please try again.")
+            continue
+
+        print(f"Student: {currentstudentid} {currentstudentname}")
+        print(f"Course: {currentstudentcourse}")
+        print(f"\nThis information will be sent along with your feedback unless you choose to send it anonymously.\n")
+        feedback = input(f"Please share your feedback regarding {feedbackcategory} here: ")
+
+        choice = input("Please confirm your feedback submission (Y/N): ").upper() #Feedback submission confirmation
+
+        if choice == "Y":
+            choice = input("Send feedback anonoymously? (Y/N): ").upper() #Anonymous feedback confirmation
+
+            #Add new feedback into the designated file for anonymous feedback
+            if choice == "Y":
+                with open("anonstudentfeedback.txt", "a") as file:
+                    file.write("|".join([feedbackcategory, feedback]) + "\n") #Format the feedback data properly using the "|" symbol to seperate the data
+                print("Feedback successfully submitted!")
+                leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+            #Add new feedback into the designated file for non anonymous feedback
+            elif choice == "N":
+                with open("studentfeedback.txt", "a") as file:
+                    file.write("|".join([currentstudentid, currentstudentname, currentstudentcourse, feedbackcategory, feedback]) + "\n") #Format the feedback data properly using the "|" symbol to seperate the data
+                print("Feedback successfully submitted!")
+                leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+            else:
+                print("Invalid option. Please try again.")
+                continue
+
+        elif choice == "N":
+            print("Feedback submission cancelled.")
+            input("\n< Return to Feedback Submission page ")
+            print("\n")
+            continue
+
+        else:
+            print("Invalid option. Please try again.")
+            continue
+
+#Function to let users return to main menu
+def leavenavigation(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency):
+    while True:
+        input("\n< Return to Main Menu ")
+        studentmenu(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+
+#Function to let users return to class list
+def returntoclass(currentstudentid, currentstudentcourse, currentstudentclasses):
+    choice = input("\n< Return to class list ")
+    print("/n")
+    displayclasses(currentstudentid, currentstudentcourse, currentstudentclasses)
+
+#Function to display a exit message before exiting the program
+def exitprogram():
+    print("\nExiting program...")
+    print("Thank you for using the Student Portal.")
+    print("Have a great day!")
+    exit()
+
+#Function to display main student menu
+def studentmenu(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency):
+    while True:
+        print("\nSTUDENT MENU")
+        print("1. Profile")
+        print("2. Timetable")
+        print("3. Classes")
+        print("4. Announcements")
+        print("5. Course Material")
+        print("6. Exam Schedule")
+        print("7. Grades")
+        print("8. Feedback")
+        print("0. Exit program\n")
+
+        try:
+            choice = int(input("Please enter your choice: "))
+        except ValueError:
+            input("Invalid option. Input has to be a number between 0-6. Please try again. ")
+            continue
+        
+        if choice == 1:
+            #Display Student Profile page
+           studentprofile(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)
+        
+        elif choice == 2:
+            #Display Student Timetable page
+            displaytimetable(currentstudentcourse, currentstudentclasses)
+
+
+        elif choice == 3:
+            #Display Class List page
+            displayclasses(currentstudentid, currentstudentcourse, currentstudentclasses)
+        
+        elif choice == 4:
+            #Display Announcements List page
+            displayannouncements()
+        
+        elif choice == 5:
+            #Display Course Material page
+            downloadcoursematerial(currentstudentid, currentstudentcourse, currentstudentclasses)
+
+        elif choice == 6:
+            #Display Exam Schedule page
+            displayexamschedule()
+        
+        elif choice == 7:
+            #Display Student Grades Page
+            displaygrades(currentstudentid, currentstudentname, currentstudentcourse, currentstudentclasses)
+
+        elif choice == 8:
+            #Display Feedback page
+            studentfeedback(currentstudentid, currentstudentname, currentstudentcourse)
+
+        elif choice == 0:
+            exitprogram()
+
+        else:
+            input("Invalid option. Please try again. ")
+            continue
+
+#Main program flow
+currentstudentid, currentstudentpassword = studentlogin()
+
+currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentenrollment = getstudentinfo(currentstudentid)
+
+currentstudentnum, currentstudentemail, currentstudentemergency = getstudentcontact(currentstudentid)
+
+studentmenu(currentstudentid, currentstudentpassword, currentstudentname, currentstudentage, currentstudentgender, currentstudentdob, currentstudentcourse, currentstudentclasses, currentstudentnum, currentstudentemail, currentstudentemergency)

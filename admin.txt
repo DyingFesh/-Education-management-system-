@@ -1,0 +1,15 @@
+Ahmad Zikri|20|Male|15/05/2004|+6011-2456 7890|Paid|SPM|Submitted|Pending
+Siti Aisyah|22|Female|22/08/2002|+6011-2456 7890|Unpaid|SPM|Submitted|Pending
+Chong Wei Han|19|Male|30/10/2005|+6013-1234 5678|Transfer|Submitted|Paid|Withdrawal
+Nurul Izzati|21|Female|10/02/2003|+6014-8765 4321|Medical Issue|Submitted|Unpaid|Withdrawal
+Ravi Kumar|23|Male|05/12/2001|+6016-2345 6789|None stated|Submitted|Paid|Withdrawal
+Tan Mei Ling|18|Female|25/06/2006|+6017-7654 3210|Paid|IGSCE|Submitted|Pending
+Hakim Abdullah|24|Male|03/03/2000|+6018-3456 7890|Transfer|Not submitted|Unpaid|Withdrawal
+Lim Sze Wei|20|Male|18/09/2004|+6019-4567 8901|O-levels|Unpaid|O-levels|Submitted|Pending
+Indira Subramaniam|19|Female|09/07/2005|+6011-5678 9012|Paid|SPM|Submitted|Pending
+Farhan Hakimi|21|Male|28/04/2003|+6012-6789 0123|Medical Issue|Submitted|Unpaid|Withdrawal
+Yap Wen Li|22|Female|11/11/2002|+6013-7890 1234|Paid|IGCSE|Not submitted|Pending
+Aiman Razak|18|Male|12/01/2006|+6014-8901 2345|Unpaid|O-levels|Submitted|Pending
+Shalini Devi|20|Female|07/05/2004|+6016-9012 3456|Unpaid|O-levels|Submitted|Pending
+Mohd Faizal|23|Male|29/08/2001|+6017-0123 4567|None stated|Submitted|Unpaid|Withdrawal
+Lee Jia En|21|Female|06/06/2003|+6018-1234 5678|Unpaid|SPM|Submitted|Pending

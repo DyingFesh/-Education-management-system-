@@ -1,0 +1,1786 @@
+#password scrambling for protection
+def scramble_password(password):
+    """this changes the vowels to respective numbers
+    people who gain access to see the text file cant easily crack the password
+    unless they know how it's done"""
+    replacements = {'a': '1', 'e': '2', 'i': '3', 'o': '4', 'u': '5',
+                 'A': '6', 'E': '7', 'I': '8', 'O': '9', 'U': '0'}
+
+    #entered password is reversed
+    reversed_password = password [::-1]
+
+    #placeholder for assembling scrambled password according to the replacements
+    scrambled_password = ""
+    for char in reversed_password:
+        if char in replacements:
+            #replacing
+            scrambled_password += replacements[char]
+        else:
+            scrambled_password += char
+    return scrambled_password
+
+#unscrambles scrambled password
+def unscramble_password(password):
+    replacements = {'a': '1', 'e': '2', 'i': '3', 'o': '4', 'u': '5',
+                    'A': '6', 'E': '7', 'I': '8', 'O': '9', 'U': '0'}
+
+    # Step 1: Replace characters
+    scrambled = ''.join(replacements.get(char, char) for char in password)
+
+    # Step 2: Reverse the scrambled result
+    return scrambled[::-1]
+
+#system admin menu
+def system_admin_menu():
+    sys_ad_menu = ("\n-------------------------------------------- Welcome to System Administration Menu --------------------------------------------\n"
+                   "Please enter desired operation [1-4]\n1. Teacher Administration\n2. Staff Administration\n3. Student Administration\n4. Back to Administrator Menu")
+    print(sys_ad_menu)
+    while True:
+        try:
+            sys_ad_menu_choice = int(input("Option : "))
+            if 1 <= sys_ad_menu_choice <= 4:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-4 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # system admin menu choices
+    if sys_ad_menu_choice == 1:
+        teach_system_admin_menu()
+    elif sys_ad_menu_choice == 2:
+        staff_system_admin_menu()
+    elif sys_ad_menu_choice == 3:
+        student_system_admin_menu()
+    else:
+        admin_menu()
+
+#teacher menu in system admin menu
+def teach_system_admin_menu():
+    print ("Which operation would you like to perform?\n1. View users\n2. Create user\n3. Update user\n4. Delete user\n5. Change password\n6. Back to system admin menu")
+    while True:
+        try:
+            tcher_sys_menu_choice = int(input("Option : "))
+            if 1 <= tcher_sys_menu_choice <= 6:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-6 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # teacher system admin menu choices
+    if tcher_sys_menu_choice == 1:
+        view_records("teacher.txt")
+    elif tcher_sys_menu_choice == 2:
+        teacher_creation()
+    elif tcher_sys_menu_choice == 3:
+        teacher_update()
+    elif tcher_sys_menu_choice == 4:
+        teacher_delete()
+    elif tcher_sys_menu_choice == 5:
+        change_password("teacherpassword.txt")
+    else:
+        system_admin_menu()
+
+#view records
+def view_records(filename):
+    print("-------------------------------------------- View Users --------------------------------------------\n")
+    with open(filename,"r") as file:
+        lines = file.readlines()
+        for line in lines:
+            print (line.strip())
+    while True:
+        back =input("\nPress q to go back to system admin menu:") .strip().lower()
+        if back == "q":
+            system_admin_menu()
+        else:
+            print("Invalid entry")
+
+#autogenerate ids to avoid duplication
+def autogenerate_id(filename):
+    existing_id_list =[]
+    with open(filename,"r") as file:
+        lines = file.readlines()
+        for line in lines:
+            element = line.strip().split("|")
+            existing_id = int(element[0][-3:])
+            existing_id_list.append(existing_id)
+        if existing_id:
+            highest = max(existing_id_list)
+        else:
+            highest = 0 #generates from zero
+        new_id = highest + 1
+        if filename in ["teacher.txt","teacherpassword.txt"]:
+            final = f"T{new_id:03}"
+        elif filename in ["staff.txt","staff_login.txt"]:
+            final = f"S{new_id:03}"
+        elif filename in ["student.txt","studentpassword.txt"]:
+            final = f"STU{new_id:03}"
+    return final
+
+#teacher creation
+def teacher_creation(teachers="teacher.txt"):
+    with open (teachers,"r") as tcher:
+        print(tcher.read())
+        print("\n-------------------------------------------- Create user : Teacher --------------------------------------------")
+        teacher_id = autogenerate_id(teachers)
+        teacher_name = input("Enter full name :")
+        teacher_email = input("Enter email :")
+        teacher_department = input("Enter department :")
+        teacher_subjects = input("Enter subjects assigned :")
+        employment_status = input("Enter employment status :")
+        with open (teachers,"a") as teachers :
+            teachers.write(f"\n{teacher_id}|{teacher_name}|{teacher_email}|{teacher_department}|{teacher_subjects}|{employment_status}")
+        print(f"{teacher_id}:{teacher_name} added as teacher!")
+        create_username_teacher()
+
+#creating username and password for teacher
+def create_username_teacher(teacher_login="teacherpassword.txt"):
+    print("\n-------------------------------------------- Create account : Teacher --------------------------------------------")
+    teacher_username= autogenerate_id(teacher_login)
+    teacher_password = input("Enter password (alphabets and symbols only) :")
+    if any (char.isdigit() for char in teacher_password) :
+        print("Error, there are numbers found in the password, try again")
+        create_username_teacher()
+    else:
+        with open(teacher_login, "a") as login:
+            scrambled_password = scramble_password(teacher_password)
+            login.write(f"\n{teacher_username}|{scrambled_password}")
+            print (f"Teacher account for {teacher_username} created successfully!")
+            teach_system_admin_menu()
+
+#update teacher info
+def teacher_update():
+    with open ("teacher.txt","r") as tcher:
+        lines = tcher.readlines()
+        for line in lines:
+            print(line.strip())
+
+    # choosing which teacher info to update
+    tcher_upd_choice = input("Enter teacher id to update:")
+    with open ("teacher.txt","r") as tcher:
+        #checking if teacher is found
+        found = False
+        updated_lines =[]
+        for line in tcher:
+            elements = line.strip().split("|")
+            if elements and elements[0].strip() == tcher_upd_choice:
+                teacher_id = tcher_upd_choice
+                found = True
+                print(f"{teacher_id} found!")
+                print("\n-------------------------------------------- Update user : Teacher --------------------------------------------")
+                teacher_name = input("Enter full name :")
+                teacher_email = input("Enter email :")
+                teacher_department = input("Enter department :")
+                teacher_subjects = input("Enter subjects assigned :")
+                employment_status = input("Enter employment status :")
+
+                #formatting
+                updated_lines.append(f"{teacher_id}|{teacher_name}|{teacher_email}|{teacher_department}|{teacher_subjects}|{employment_status}")
+                print(f"{teacher_id},{teacher_name} updated!")
+            else:
+                updated_lines.append(line)
+
+        if found :
+            with open("teacher.txt", "w") as tcher:
+                tcher.writelines(updated_lines)
+                teach_system_admin_menu()
+        else:
+            create_tcher_choice = input("Teacher id not found, create one? (Y/N):").strip().upper()
+            if create_tcher_choice == "Y":
+                teacher_creation()
+            elif create_tcher_choice == "N":
+                teach_system_admin_menu()
+            else:
+                print("Invalid option")
+                teach_system_admin_menu()
+
+def teacher_delete(teachers="teacher.txt"):
+    print("\n------------ Delete user: Teacher ------------")
+
+    with open(teachers, "r") as file:
+        lines = file.readlines()
+
+    for line in lines:
+        print(line.strip())
+
+    tcher_del_choice = input("Enter teacher ID to delete: ").strip()
+    updated_lines = [line for line in lines if not line.startswith(tcher_del_choice + "|")]
+
+    if len(updated_lines) < len(lines):  # Check if deletion occurred
+        print(f"{tcher_del_choice} found!")
+        if input("Are you sure you want to proceed? (Y/N): ").strip().upper() == "Y":
+            print("Removing user...")
+            with open(teachers, "w") as file:
+                file.write("".join(updated_lines))
+            remove_tcher_username(tcher_del_choice,teachers)
+        else:
+            print("Returning to teacher system admin menu...")
+            teach_system_admin_menu()
+    else:
+        print("Teacher ID not found. Returning to teacher system admin menu...")
+        teach_system_admin_menu()
+
+#remove username automatically
+def remove_tcher_username(teacher_id,teacher_login):
+    print(f"Removing username for {teacher_id}...")
+
+    with open(teacher_login, "r") as file:
+        lines = file.readlines()
+
+    updated_lines = [line for line in lines if not line.startswith(teacher_id + "|")]
+
+    with open(teacher_login, "w") as file:
+        file.write("".join(updated_lines))
+        file.close()
+
+    print(f"Username for {teacher_id} removed.\nReturning to teacher system admin menu...")
+    teach_system_admin_menu()
+
+#staff menu in system admin menu
+def staff_system_admin_menu():
+    print ("Which operation would you like to perform?\n1. View users\n2. Create user\n3. Update user\n4. Delete user\n5. Change password\n6. Back to system admin menu")
+    while True:
+        try:
+            staff_sys_menu_choice = int(input("Option : "))
+            if 1 <= staff_sys_menu_choice <= 6:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-6 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # staff system admin menu choices
+    if staff_sys_menu_choice == 1:
+        view_records("staff.txt")
+    elif staff_sys_menu_choice == 2:
+        staff_creation()
+    elif staff_sys_menu_choice == 3:
+        staff_update()
+    elif staff_sys_menu_choice == 4:
+       staff_delete()
+    elif staff_sys_menu_choice == 5:
+        change_password("staff_login.txt")
+    else:
+        system_admin_menu()
+
+#staff creation
+def staff_creation():
+    with open ("staff.txt","r") as staff:
+        print(staff.read())
+        print("\n-------------------------------------------- Create user : Staff --------------------------------------------")
+        staff_id = autogenerate_id("staff.txt")
+        staff_name = input("Enter full name :")
+        staff_age = input("Enter age :")
+        staff_dob = input("Enter date of birth (DD/MM/YYYY):")
+        staff_email = input("Enter email :")
+        staff_department = input("Enter department :")
+        employment_status = input("Enter employment status :")
+        with open ("staff.txt","a") as staff :
+            staff.write(f"\n{staff_id}|{staff_name}|{staff_age}|{staff_dob}|{staff_email}|{staff_department}|{employment_status}")
+        print(f"{staff_id}:{staff_name} added as staff!")
+        create_username_staff("staff_login.txt")
+
+
+#creating username and password for staff
+def create_username_staff(filename):
+    print("\n-------------------------------------------- Create account : Staff --------------------------------------------")
+    staff_username= autogenerate_id("staff_login.txt")
+    staff_password = input("Enter password (alphabets and symbols only) :")
+    if any (char.isdigit() for char in staff_password) :
+        print("Error, there are numbers found in the password, try again")
+        create_username_staff("staff_login.txt")
+    else:
+        with open("staff_login.txt", "a") as login:
+            scrambled_password = scramble_password(staff_password)
+            login.write(f"\n{staff_username}|{scrambled_password}")
+            print(f"Staff account for {staff_username} created successfully!")
+            staff_system_admin_menu()
+
+
+#update staff info
+def staff_update():
+    with open ("staff.txt","r") as staff:
+        lines = staff.readlines()
+        for line in lines:
+            print(line.strip())
+
+    # choosing which staff info to update
+    staff_upd_choice = input("Enter staff id to update:")
+    with open ("staff.txt","r") as staff:
+        #checking if staff is found
+        found = False
+        updated_lines =[]
+        for line in staff:
+            elements = line.strip().split("|")
+            if elements and elements[0].strip() == staff_upd_choice:
+                staff_id = staff_upd_choice
+                found = True
+                print(f"{staff_id} found!")
+                print("\n-------------------------------------------- Update user : Staff --------------------------------------------")
+                staff_name = input("Enter full name :")
+                staff_age = input("Enter age :")
+                staff_dob = input("Enter date of birth (DD/MM/YYYY):")
+                staff_email = input("Enter email :")
+                staff_department = input("Enter department :")
+                employment_status = input("Enter employment status :")
+
+                #formatting
+                updated_lines.append(f"{staff_id}|{staff_name}|{staff_age}|{staff_dob}|{staff_email}|{staff_department}|{employment_status}")
+                print(f"{staff_id},{staff_name} updated!")
+            else:
+                updated_lines.append(line)
+
+        if found :
+            with open("staff.txt", "w") as staff:
+                staff.writelines(updated_lines)
+                staff_system_admin_menu()
+        else:
+            create_staff_choice = input("Staff id not found, create one? (Y/N):").strip().upper()
+            if create_staff_choice == "Y":
+                staff_creation()
+            elif create_staff_choice == "N":
+                staff_system_admin_menu()
+            else:
+                print("Invalid option")
+                staff_system_admin_menu()
+
+#staff deletion
+def staff_delete(staff="staff.txt"):
+    print("\n------------ Delete user: staff ------------")
+
+    with open(staff, "r") as file:
+        lines = file.readlines()
+
+    for line in lines:
+        print(line.strip())
+
+    staff_del_choice = input("Enter staff ID to delete: ").strip()
+    updated_lines = [line for line in lines if not line.startswith(staff_del_choice + "|")]
+
+    if len(updated_lines) < len(lines):  # Check if deletion occurred
+        print(f"{staff_del_choice} found!")
+        if input("Are you sure you want to proceed? (Y/N): ").strip().upper() == "Y":
+            print("Removing user...")
+            with open(staff, "w") as file:
+                file.write("".join(updated_lines))
+            remove_staff_username(staff_del_choice)
+        else:
+            print("Returning to system admin menu...")
+            staff_system_admin_menu()
+    else:
+        print("Staff ID not found. Returning to system admin menu...")
+        staff_system_admin_menu()
+
+#remove username automatically
+def remove_staff_username(staff_id, staff_login="staff_login.txt"):
+    print(f"Removing username for {staff_id}...")
+
+    with open(staff_login, "r") as file:
+        lines = file.readlines()
+
+    updated_lines = [line for line in lines if not line.startswith(staff_id + "|")]
+
+    with open(staff_login, "w") as file:
+        file.write("".join(updated_lines))
+
+    print(f"Username for {staff_id} removed.\nReturning to staff system admin menu...")
+    staff_system_admin_menu()
+
+#student menu in system admin menu
+def student_system_admin_menu():
+    print ("Which operation would you like to perform?\n1. View users\n2. Create user\n3. Update user\n4. Delete user\n5. Change password\n6. Back to system admin menu")
+    while True:
+        try:
+            stud_sys_menu_choice = int(input("Option : "))
+            if 1 <= stud_sys_menu_choice <= 6:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-6 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # student system admin menu choices
+    if stud_sys_menu_choice == 1:
+        view_records("student.txt")
+    elif stud_sys_menu_choice == 2:
+        student_creation()
+    elif stud_sys_menu_choice == 3:
+       student_update()
+    elif stud_sys_menu_choice == 4:
+        student_delete()
+    elif stud_sys_menu_choice == 5:
+        change_password("studentpassword.txt")
+    else:
+        system_admin_menu()
+
+#student creation
+def student_creation():
+    with open ("student.txt","r") as stud:
+        print(stud.read())
+        print("\n-------------------------------------------- Create user : Student --------------------------------------------")
+        student_id = autogenerate_id("student.txt")
+        student_name = input("Enter full name :")
+        student_age = input("Enter age :")
+        student_gender = input("Enter gender :")
+        student_dob = input("Enter date of birth (DD/MM/YYYY) :")
+        student_course = input("Enter course :")
+        student_class = input("Enter assigned class :")
+        enrollment_status = input("Enter enrollment status (Enrolled):")
+        with open ("student.txt","a") as stud :
+            stud.write(f"\n{student_id}|{student_name}|{student_age}|{student_gender}|{student_dob}|{student_course}|{student_class}|{enrollment_status}")
+        print(f"{student_id}:{student_name} added as student!")
+        create_username_student("studentpassword.txt")
+
+#creating username and password for student
+def create_username_student(filename):
+    print("\n-------------------------------------------- Create account : Student --------------------------------------------")
+    student_username= autogenerate_id("studentpassword.txt")
+    student_password = input("Enter password (alphabets and symbols only) :")
+    if any (char.isdigit() for char in student_password) :
+        print("Error, there are numbers found in the password, try again")
+        create_username_student("studentpassword.txt")
+    else:
+        with open("studentpassword.txt", "a") as login:
+            scrambled_password = scramble_password(student_password)
+            login.write(f"\n{student_username}|{scrambled_password}")
+            print(f"Student account for {student_username} created successfully!")
+
+#update student  info
+def student_update(students="student.txt"):
+    with open (students,"r") as stud:
+        lines = stud.readlines()
+        for line in lines:
+            print(line.strip())
+
+    # choosing which student info to update
+    stud_upd_choice = input("Enter student id to update:")
+    with open (students,"r") as stud:
+        #checking if student is found
+        found = False
+        updated_lines =[]
+
+        for line in stud:
+            elements = line.strip().split(" | ")
+            if elements and elements[0].strip() == stud_upd_choice:
+                student_id = stud_upd_choice
+                found = True
+                print(f"{student_id} found!")
+                print("\n-------------------------------------------- Update user : Student --------------------------------------------")
+                student_name = input("Enter full name :")
+                student_age = input("Enter age :")
+                student_gender = input("Enter gender :")
+                student_dob = input("Enter date of birth (DD/MM/YYYY :")
+                student_course = input("Enter course :")
+                student_class = input("Enter assigned class :")
+
+                #formatting
+                updated_lines.append(f"{student_id}|{student_name}|{student_age}|{student_gender}|{student_dob}|{student_course}|{student_class}")
+                print(f"{student_id},{student_name} updated!")
+            else:
+                updated_lines.append(line)
+
+        if found :
+            with open(students, "w") as stud:
+                stud.writelines(updated_lines)
+        else:
+            create_stud_choice = input("Student id not found, create one? (Y/N):").strip().upper()
+            if create_stud_choice == "Y":
+                student_creation()
+            elif create_stud_choice == "N":
+                student_system_admin_menu()
+            else:
+                print("Invalid option")
+                student_system_admin_menu()
+
+#student deletion
+def student_delete(student="student.txt"):
+    print("\n------------ Delete user: Student ------------")
+
+    with open(student, "r") as file:
+        lines = file.readlines()
+
+    for line in lines:
+        print(line.strip())
+
+    stud_del_choice = input("Enter student ID to delete: ").strip()
+    updated_lines = [line for line in lines if not line.startswith(stud_del_choice + "|")]
+
+    if len(updated_lines) < len(lines):  # Check if deletion occurred
+        print(f"{stud_del_choice} found!")
+        if input("Are you sure you want to proceed? (Y/N): ").strip().upper() == "Y":
+            print("Removing user...")
+            with open(student, "w") as file:
+                file.write("".join(updated_lines))
+            remove_student_username(stud_del_choice)
+        else:
+            print("Returning to student system admin menu...")
+            student_system_admin_menu()
+    else:
+        print("Student ID not found. Returning to student system admin menu...")
+        student_system_admin_menu()
+
+#remove username automatically
+def remove_student_username(student_id, stud_login="studentpassword.txt"):
+    print(f"Removing username for {student_id}...")
+
+    with open(stud_login, "r") as file:
+        lines = file.readlines()
+
+    updated_lines = [line for line in lines if not line.startswith(student_id + "|")]
+
+    with open(stud_login, "w") as file:
+        file.write("".join(updated_lines))
+
+    print(f"Username for {student_id} removed.\nReturning to student system admin menu...")
+    student_system_admin_menu()
+
+#change password menu
+def change_password(filename):
+    print("-------------------------------------------- Change Password Menu --------------------------------------------\n"
+          "Choose desired operation:\nA. Change password\nB. Back to system admin menu")
+    updated_lines=[]
+    found =False
+    while True:
+        chg_pass_choice = input("Choice (A/B) :").strip().upper()
+        if chg_pass_choice == "A":
+            with open(filename, "r") as file:
+                lines = file.readlines()
+                for line in lines:
+                    print(line.strip().split("|")[0]) #printing all usernames
+                username=input("Enter username:").strip()
+                for line in lines:
+                    elements = line.strip().split("|")
+
+                    #check if username matches with any records
+                    if elements and elements[0].strip() == username:
+                        found=True
+                        old_password=input("Enter old password:").strip()
+                        elements = line.strip().split("|")
+                        unscrambled_pw = unscramble_password(old_password)
+                        original_password = unscrambled_pw
+
+                        # check if password matches
+                        if elements and elements[1].strip() == original_password.strip():
+                            new_password=input("Enter new password (alphabets and symbols) :").strip()
+                            if any(char.isdigit() for char in new_password):
+                                print("Error, there are numbers found in the password, try again")
+                                return change_password(file)
+
+                            else:
+                                scrambled_password = scramble_password(new_password)
+                                updated_lines.append(f"{username}|{scrambled_password}\n")
+                                print(f"{username} password changed!")
+
+                        #wrong old password
+                        else:
+                            print("Incorrect old password\nReturning to Change Password Menu...")
+                            return change_password(filename)
+
+                    else: #keeps existing data
+                        updated_lines.append(line)
+                if not found:
+                    print("Username doesn't exist")
+                    return change_password(file)
+
+                #writing back modified content
+                else:
+                    with open(filename,"w") as file:
+                        file.writelines(updated_lines)
+                        print("Returning to Change Password Menu...")
+                        return change_password(filename)
+
+        elif chg_pass_choice == "B":
+            system_admin_menu()
+        else:
+            print("Invalid option,try again")
+
+#student management menu
+def student_management_menu():
+    print("\n-------------------------------------------- Welcome to Student Management Menu --------------------------------------------\n"
+                   "Please enter desired choice [1-4]\n1. Personal Information\n2. Enrollment Status\n3. Academic Performance\n4. Back to Administrator Menu")
+    while True:
+        try:
+            stud_man_menu_choice = int(input("Option : "))
+            if 1 <= stud_man_menu_choice <= 4:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-4 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    if stud_man_menu_choice == 1:
+        student_system_admin_menu()
+    elif stud_man_menu_choice == 2:
+        enrollment_status_menu()
+    elif stud_man_menu_choice == 3:
+        print_student_report("grades.txt")
+    else:
+        admin_menu()
+
+#enrollment status
+def enrollment_status_menu():
+    print("\n-------------------------------------------- Welcome to Enrollment Status Menu --------------------------------------------\n"
+        "Please enter desired choice [1-4]\n1. Check registered students\n2. Enrollment Proposal List\n3. Assign/Remove Course to Student\n4. Back to Student Management Menu")
+    while True:
+        try:
+            enrol_stat_menu_choice = int(input("Option : "))
+            if 1 <= enrol_stat_menu_choice <= 4:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-4 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    if enrol_stat_menu_choice == 1:
+        check_registered_student()
+    elif enrol_stat_menu_choice == 2:
+        enrollment_proposals()
+    elif enrol_stat_menu_choice == 3:
+        course_student_editing()
+    else:
+        student_management_menu()
+
+#registered students
+def check_registered_student(student="student.txt"):
+    with open (student,"r") as stud:
+        lines=stud.readlines()
+        student_id = input("Enter student id :")
+        for line in lines:
+            record = line.strip().split("|")
+            if record and record[0].strip() == student_id:
+                print(f"{student_id} found!")
+                name = record[1]
+                enrollment_status = record[-1]
+                enrolled_course = record[-3]
+                assigned_classes = record[-2]
+                print(f"Student name:{name}\nEnrollment status:{enrollment_status} in {enrolled_course}.\nAssigned classes:{assigned_classes}")
+                enrollment_status_menu()
+        while True:
+            print("Student id not found, try again?")
+            choice=input("Choice (Y/N):").upper()
+            if choice == "Y":
+                check_registered_student()
+            elif choice == "N":
+                student_management_menu()
+            else:
+                print("Invalid option, try again")
+
+#pending list
+def enrollment_proposals():
+    print("\n-------------------------------------------- Welcome to Enrollment Proposal Menu --------------------------------------------\n"
+            "Please enter desired operation [1-3]\n1. Pending Enrollments\n2. Withdrawal Proposal\n3. Back to Enrollment Status Menu\n")
+    while True:
+        try:
+            enrol_prop_menu_choice = int(input("Option : "))
+            if 1 <= enrol_prop_menu_choice <= 3:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-3 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # enrollment proposal menu choices
+    if enrol_prop_menu_choice == 1:
+        pending_enrollment()
+    elif enrol_prop_menu_choice == 2:
+        withdrawal_proposal()
+    else:
+        enrollment_status_menu()
+
+#pending enrollment
+def pending_enrollment(status="enrollment_proposals.txt"):
+    print(
+        "\n-------------------------------------------- Welcome to Enrollment Status : Pending --------------------------------------------\n")
+
+    with open(status, "r") as stats:
+        lines = stats.readlines()
+
+    approvals_list = []  # Stores lines eligible for approval
+    rejections_list = []  # Stores lines eligible for rejection
+
+    for line in lines:
+        elements = line.strip().split("|")
+
+        if elements and elements[-1] == "Pending":
+            if elements[-4].strip().lower() == "paid" and elements[-2].strip().lower() == "submitted":
+                approvals_list.append(line.strip())  # Add to approvals
+
+            elif elements[-4].strip().lower() != "paid" or elements[-2].strip().lower() != "submitted":
+                rejections_list.append(line.strip())  # Add to rejections
+
+    # Print Approvals First
+    if approvals_list:
+        print("\n--- Possible Approvals ---")
+        for approval in approvals_list:
+            print(approval)
+
+    # Print Rejections Next
+    if rejections_list:
+        print("\n--- Possible Rejections ---")
+        for rejection in rejections_list:
+            elements = rejection.split("|")
+            name = elements[0].capitalize()
+            number = elements[4]
+            print(rejection)
+            print(
+                f"Reasons:\n{name} has not satisfied requirements\nDetails pending: Enrollment fees and Documents\nPlease contact: {number}\n")
+
+    # Ask for user input after displaying all entries
+    if approvals_list or rejections_list:
+        filter_choice = input("\nWould you like to process approvals and rejections? (Y/N): ").strip().upper()
+        if filter_choice == "Y":
+            # Process Approvals
+            for approval in approvals_list:
+                stat_change = input(f"\nApprove this?\n{approval}\n (Y):").strip().upper()
+                if stat_change == "Y":
+                    lines = [l for l in lines if not l.startswith(approval)]
+                    with open(status, "w") as file:
+                        file.write("".join(lines))
+                    print("Creating user...")
+                    student_creation()
+                else:
+                    print("Skipping...")
+
+            # Process Rejections
+            for rejection in rejections_list:
+                stat_change = input(f"\nReject this? (Y): {rejection}\n").strip().upper()
+                if stat_change == "Y":
+                    lines = [l for l in lines if not l.startswith(rejection)]
+                    with open(status, "w") as file:
+                        file.write("".join(lines))
+                    print("Data removed...")
+                else:
+                    print("Skipping...")
+
+        print("Returning to enrollment proposal menu...")
+        enrollment_proposals()
+
+    else:
+        print("\nNo pending enrollments found.")
+        enrollment_proposals()
+
+#withdrawal
+def withdrawal_proposal(status="enrollment_proposals.txt",students="student.txt"):
+    print(
+        "\n-------------------------------------------- Welcome to Enrollment Status : Withdrawal --------------------------------------------\n")
+
+    with open(status, "r") as stats:
+        lines = stats.readlines()
+
+    approvals_list = []  # Stores lines eligible for approval
+    rejections_list = []  # Stores lines eligible for rejection
+
+    for line in lines:
+        elements = line.strip().split("|")
+
+        if elements and elements[-1] == "Withdrawal":
+            if elements[-2].strip().lower() == "paid" and elements[-3].strip().lower() == "submitted":
+                approvals_list.append(line.strip())  # Add to approvals
+
+            elif elements[-2].strip().lower() != "paid" or elements[-3].strip().lower() != "submitted":
+                rejections_list.append(line.strip())  # Add to rejections
+
+    # Print Approvals First
+    if approvals_list:
+        print("\n--- Possible Approvals ---")
+        for approval in approvals_list:
+            print(approval)
+
+    # Print Rejections Next
+    if rejections_list:
+        print("\n--- Possible Rejections ---")
+        for rejection in rejections_list:
+            elements = rejection.split("|")
+            name = elements[0].capitalize()
+            number = elements[4]
+            print(rejection)
+            print(
+                f"Reasons:\n{name} has not satisfied requirements\nDetails pending: Enrolled semester fees (not settled) and Documents\nPlease contact: {number}\n")
+
+    # Ask for user input after displaying all entries
+    if approvals_list or rejections_list:
+        filter_choice = input("\nWould you like to process approvals and rejections? (Y/N): ").strip().upper()
+        if filter_choice == "Y":
+            # Process Approvals
+            for approval in approvals_list:
+                stat_change = input(f"\nApprove this?\n{approval}\n (Y):").strip().upper()
+                if stat_change == "Y":
+                    lines = [l for l in lines if not l.startswith(approval)]
+                    with open(status, "w") as file :
+                        file.write("".join(lines))
+                    print("Data removed...\nStudent enrollment status changed in student database")
+                    # changing enrollment status from enrolled to withdrawn
+                    update_student_status(approval,students)
+                else:
+                    print("Skipping...")
+
+            # Process Rejections
+            for rejection in rejections_list:
+                stat_change = input(f"\nReject this? (Y): {rejection}\n").strip().upper()
+                if stat_change == "Y":
+                    lines = [l for l in lines if not l.startswith(rejection)]
+                    with open(status, "w") as file:
+                        file.write("".join(lines))
+                    print("Data removed...")
+                else:
+                    print("Skipping...")
+
+        print("Returning to enrollment proposal menu...")
+        enrollment_proposals()
+
+    else:
+        print("\nNo pending enrollments found.")
+        enrollment_proposals()
+
+#changing enrollment status from enrolled to withdrawn
+def update_student_status(approval, students_file):
+    with open(students_file, "r") as file:
+        student_lines = file.readlines()
+
+    updated_students = []
+    approval_data = approval.split("|")
+    student_name = approval_data[0]  # Extract student name
+
+    for student in student_lines:
+        student_data = student.strip().split("|")
+        if student_data[1] == student_name and student_data[-1] == "Enrolled":
+            student_data[-1] = "Withdrawn"  # Change status
+            updated_students.append("|".join(student_data) + "\n")
+        else:
+            updated_students.append(student)
+
+    # Write back the updated student records
+    with open(students_file, "w") as file:
+        file.writelines(updated_students)
+
+#get grades for academic performance
+def read_grades(filename):
+    students = {}
+
+    try:
+        with open(filename, "r") as file:
+            next(file)  # Skip header line
+            for line in file:
+                data = line.strip().split("|")
+                if len(data) == 9:  # Ensure correct format
+                    student_id, course, class_code, assign_grade, exam_grade, total_marks, gpa, letter, feedback = data
+
+                    if student_id not in students:
+                        students[student_id] = []
+
+                    students[student_id].append({
+                        "course": course,
+                        "class_code": class_code,
+                        "assignment_grade": assign_grade,
+                        "exam_grade": exam_grade,
+                        "total_marks": total_marks,
+                        "gpa": gpa,
+                        "letter_grade": letter,
+                        "feedback": feedback
+                    })
+
+        return students
+
+    except FileNotFoundError:
+        print("Grades file not found.")
+        return {}
+
+#academic report
+def print_student_report(filename):
+    students = read_grades(filename)
+
+    if not students:
+        return
+
+    student_id = input("Enter Student ID: ").strip()
+
+    if student_id in students:
+        print("\n============================================")
+        print(f"         Academic Report for {student_id}         ")
+        print("============================================\n")
+
+        for record in students[student_id]:
+            print(f"Course Name:       {record['course']}")
+            print(f"Class Code:        {record['class_code']}")
+            print(f"Assignment Grade:  {record['assignment_grade']}")
+            print(f"Exam Grade:        {record['exam_grade']}")
+            print(f"Total Marks:       {record['total_marks']}")
+            print(f"GPA:               {record['gpa']}")
+            print(f"Letter Grade:      {record['letter_grade']}")
+            print(f"Feedback:          {record['feedback']}")
+            print("--------------------------------------------")
+
+        print("\n")
+        student_management_menu()
+
+    else:
+        print(f"Student ID '{student_id}' not found in records.")
+        student_management_menu()
+
+
+def course_student_editing():
+    print("\n-------------------------------------------- Assign/Remove Course to Student --------------------------------------------\n"
+          "1. Assign course to student\n2. Remove course assigned to student\n3. Back to enrollment status menu  ")
+    while True:
+        try:
+            cors_stud_edit_choice = int(input("Option : "))
+            if 1 <= cors_stud_edit_choice <= 3:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-3 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # course editing student menu choices
+    if cors_stud_edit_choice == 1:
+        add_student_course()
+    elif cors_stud_edit_choice == 2:
+        remove_student_course()
+    else:
+        enrollment_status_menu()
+
+#add student to a course
+def add_student_course(student_file="student.txt", class_file="class.txt"):
+    with open(student_file, "r") as file:
+        records = file.readlines()
+        for record in records:
+            print(record.strip())
+
+    student_id = input("Enter Student ID: ").strip().upper()
+    updated_students = []
+    student_found = False
+
+    for record in records:
+        element = record.strip().split("|")
+
+        if element[0] == student_id:  # Match student ID
+            student_found = True
+            print("Student ID found!")
+
+            if element[-1] == "Enrolled":  # Only enrolled students can add classes
+                existing_classes = element[-2].split(",")  # Convert class string to list
+                print(f"Currently Enrolled Classes: {', '.join(existing_classes)}")
+
+                # Load available classes and extract class IDs
+                with open(class_file, "r") as file:
+                    available_classes = [line.strip() for line in file.readlines()]
+                    available_class_codes = [line.split("|")[0] for line in available_classes]  # Extract class IDs
+
+                # Display full class details
+                print("\nAvailable Classes:")
+                for class_info in available_classes:
+                    print(class_info)
+
+                # Ask for new class to add
+                class_addition = input("Enter Class ID to add: ").strip().upper()
+
+                if class_addition in existing_classes:
+                    print(f"{class_addition} is already assigned")
+                    course_student_editing()
+                elif class_addition not in available_class_codes:
+                    print(f"{class_addition} does not exist")
+                    course_student_editing()
+                else:
+                    existing_classes.append(class_addition)  # Append new class
+                    element[-2] = ",".join(existing_classes)  # Convert list back to string
+                    print(f"Updated Classes: {element[-2]}")
+
+            else:
+                print(f"Cannot add class. Student status is {element[-1]}.")
+                course_student_editing()
+
+        updated_students.append("|".join(element) + "\n")  # Update record
+
+    if not student_found:
+        print("Student ID not found.\nReturning to Assign/Remove Course to Student...")
+        course_student_editing()
+
+    # Save the updated student file
+    with open(student_file, "w") as file:
+        file.writelines(updated_students)
+    print("\nReturning to Assign/Remove Course to Student...")
+    course_student_editing()
+
+#remove student course
+def remove_student_course(student_file="student.txt"):
+    with open(student_file, "r") as file:
+        records = file.readlines()
+        for record in records:
+            print(record.strip())
+
+    student_id = input("Enter Student ID: ").strip().upper()
+    updated_students = []
+    student_found = False
+
+    for record in records:
+        element = record.strip().split("|")
+
+        if element[0] == student_id:  # Match student ID
+            student_found = True
+            print("Student ID found!")
+
+            if element[-1] == "Enrolled":  # Only enrolled students can remove classes
+                existing_classes = element[-2].split(",") if element[-2] else []  # Convert class string to list
+                print(f"Currently Enrolled Classes: {', '.join(existing_classes) if existing_classes else 'None'}")
+
+                # Ask for class to remove
+                class_removal = input("Enter Class ID to remove: ").strip().upper()
+
+                if class_removal in existing_classes:
+                    existing_classes.remove(class_removal)
+                    #replaces with updated info, shows None if all classes are removed
+                    element[-2] = ",".join(existing_classes) if existing_classes else "None"
+                    print(f"Class {class_removal} removed successfully!")
+                else:
+                    print(f"{class_removal} is not in enrolled classes")
+            else:
+                print(f"Cannot modify classes. Student status is {element[-1]}.")
+
+        updated_students.append("|".join(element) + "\n")  # Append updated record
+
+    if not student_found:
+        print("Student ID not found.\nReturning to Assign/Remove Course to Student...")
+        course_student_editing()
+
+    # Save the updated student file
+    with open(student_file, "w") as file:
+        file.writelines(updated_students)  # Write the updated list to the file
+
+    print("\nReturning to Assign/Remove Course to Student...")
+    course_student_editing()
+
+#course management menu
+def course_management_menu():
+    cors_man_menu = ("\n-------------------------------------------- Welcome to Course Management Menu --------------------------------------------\n"
+                   "Please enter desired operation [1-4]\n1. Course Creation\n2. Course Update\n3. Course Deletion\n4. Back to Administrator Menu")
+    print(cors_man_menu)
+    while True:
+        try:
+            cors_man_menu_choice = int(input("Option : "))
+            if 1 <= cors_man_menu_choice <= 4:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-4 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    #course management menu choices
+    if cors_man_menu_choice == 1:
+        course_creation()
+    elif cors_man_menu_choice == 2:
+        course_update()
+    elif cors_man_menu_choice == 3:
+        course_deletion()
+    else:
+        admin_menu()
+
+#course creation
+def course_creation(course="class.txt"):
+    with open (course,"r") as file:
+        print(file.read())
+        print("\n-------------------------------------------- Create course --------------------------------------------")
+        class_id = input("Enter id (this cannot be changed) : ")
+        class_department = input("Enter class department :")
+        class_name = input("Enter class name :")
+        mandatory = input("Is the class mandatory? (Yes/No):").strip().capitalize()
+        class_desc = input("Enter class description :")
+        with open (course,"a") as file :
+            file.write(f"\n{class_id}|{class_department}|{class_name}|{mandatory}|{class_desc}")
+        print(f"{class_name} added!")
+        course_management_menu()
+
+#course update
+def course_update(course_file="class.txt"):
+    print("\n-------------------------- Update Course --------------------------")
+    with open (course_file,"r") as file:
+        lines = file.readlines()
+        for line in lines:
+            print(line.strip())
+    found = False
+    updated_lines = []
+
+    class_id = input("Enter class id to update:")
+    with open(course_file, "r") as file:
+        lines = file.readlines()
+
+    for line in lines:
+        data = line.strip().split("|")
+
+        if data[0] == class_id:
+            found = True
+            department = input("Enter class department: ").strip()
+            name = input("Enter class name: ").strip()
+            mandatory = input("Is the class mandatory? (Yes/No):").strip().capitalize()
+            description = input("Enter class description: ").strip()
+            updated_line = f"{class_id}|{department}|{name}|{mandatory}|{description}"
+            updated_lines.append(updated_line)
+            print(f"{class_id} updated successfully!")
+        else:
+            updated_lines.append(line)
+
+    if found:
+        with open(course_file, "w") as file:
+            file.writelines(updated_lines)
+            course_management_menu()
+    else:
+        print("Class ID not found.")
+        course_management_menu()
+
+#course deletion
+def course_deletion(course_file="class.txt"):
+    print("\n-------------------------- Delete Course --------------------------")
+
+    # Read file and store all lines
+    try:
+        with open(course_file, "r") as file:
+            lines = file.readlines()
+
+        # Display available classes
+        if not lines:
+            print("No classes available.")
+            return
+
+        for line in lines:
+            print(line.strip())
+
+        # Get user input for class deletion
+        class_id = input("Enter class ID to delete: ").strip()
+        found = False
+        updated_lines = []
+
+        for line in lines:
+            data = line.strip().split("|")
+            if data[0].strip() == class_id:  # Ensuring no extra spaces in class ID
+                found = True
+                print(f"{class_id} found!")
+            else:
+                updated_lines.append(line)
+
+        if found:
+            confirm = input("Are you sure you want to proceed? (Y/N): ").strip().upper()
+            if confirm == "Y":
+                with open(course_file, "w") as file:
+                    file.writelines(updated_lines)
+                print("Class removed successfully!")
+            else:
+                print("Returning to course management menu...")
+        else:
+            print("Class ID not found. Returning to course management menu...")
+
+    except FileNotFoundError:
+        print(f"Error: {course_file} not found.")
+
+    course_management_menu()  # Return to menu after operation
+
+#get schedule file for teacher and student
+def load_schedule(file_path):
+    schedule = []
+    with open(file_path, "r") as file:
+        next(file)  # Skip header
+        for line in file:
+            schedule.append(line.strip().split("|"))
+    return schedule
+
+#rewrite content after updating schedule
+def update_schedule(file_path, updated_data):
+    with open(file_path, "w") as file:
+        file.write("teacherID|classcode|start_time|end_time|day\n")  # Rewriting header
+        for entry in updated_data:
+            file.write("|".join(entry) + "\n")
+
+#displays schedule
+def view_schedule(file_path):
+    schedule = load_schedule(file_path)
+    for entry in schedule:
+        print(" | ".join(entry))
+
+#manual entry to update teacher schedule
+def manually_update_teacher_schedule(teacher_schedule):
+    print("\nCurrent Teacher Schedule:")
+    view_schedule("TeacherSchedule.txt")
+
+    class_code = input("\nEnter the class code you want to update: ")
+    found = False
+
+    for entry in teacher_schedule:
+        if entry[1] == class_code:
+            print(f"Current Entry: {entry}")
+            new_start = input("Enter new start time (HH:MM AM/PM): ")
+            new_end = input("Enter new end time (HH:MM AM/PM): ")
+            entry[2], entry[3] = new_start, new_end
+            found = True
+            print("Schedule Updated!")
+
+    if found:
+        update_schedule("TeacherSchedule.txt", teacher_schedule)
+        print("\nUpdated schedule saved successfully.")
+    else:
+        print("Class not found in teacher schedule.")
+
+#manual entry to update student timetable
+def manually_update_student_schedule(student_schedule):
+    print("\nCurrent Student Schedule:")
+    view_schedule("studenttimetable.txt")
+
+    class_code = input("\nEnter the class code you want to update: ")
+    found = False
+
+    for entry in student_schedule:
+        if entry[0] == class_code:
+            print(f"Current Entry: {entry}")
+            new_start = input("Enter new start time (HH:MM - 24 hour format): ")
+            new_end = input("Enter new end time (HH:MM AM/PM - 24 hour format): ")
+            entry[4], entry[5] = new_start, new_end
+            found = True
+            print("Schedule Updated!")
+
+    if found:
+        update_schedule("studenttimetable.txt", student_schedule)
+        print("\nUpdated schedule saved successfully.")
+    else:
+        print("Class not found in student schedule.")
+
+#scheduling menu
+def admin_schedule_manager():
+    while True:
+        print("\n-------------------------------------------- Admin Schedule Manager --------------------------------------------"
+              "\n1. View Student Schedule\n2. View Teacher Schedule\n3. Manually Update Teacher Schedule\n4. Manually Update Student Schedule\n5. Exit")
+        choice = input("Enter your choice: ")
+        if choice == "1":
+            print("\nStudent Schedule:")
+            view_schedule("studenttimetable.txt")
+        elif choice == "2":
+            print("\nTeacher Schedule:")
+            view_schedule("TeacherSchedule.txt")
+        elif choice == "3":
+            teacher_schedule = load_schedule("TeacherSchedule.txt")
+            manually_update_teacher_schedule(teacher_schedule)
+        elif choice == "4":
+            student_schedule = load_schedule("studenttimetable.txt")
+            manually_update_student_schedule(student_schedule)
+        elif choice == "5":
+            scheduling_menu()
+        else:
+            print("Invalid choice. Please try again.")
+
+def load_exam_schedule(file_path):
+    exam_schedule = []
+    with open(file_path, "r") as file:
+        next(file)  # Skip header
+        for line in file:
+            exam_schedule.append(line.strip().split("|"))
+    return exam_schedule
+
+
+#rewrite exam schedule after update
+def update_exam_schedule(file_path, updated_data):
+    with open(file_path, "w") as file:
+        for entry in updated_data:
+            file.write("|".join(entry) + "\n")
+
+# viewing exam schedule
+def view_exam_schedule(file_path):
+    exam_schedule = load_exam_schedule(file_path)
+    for entry in exam_schedule:
+        print(" | ".join(entry))
+
+#make manual changes to the schedule
+def manually_update_exam_schedule(exam_schedule):
+    print("\nCurrent Exam Schedule:")
+    view_exam_schedule("examschedule.txt")
+    class_code = input("\nEnter the class code you want to update: ")
+    found = False
+    for entry in exam_schedule:
+        if entry[0] == class_code:
+            print(f"Current Entry: {entry}")
+            new_date = input("Enter new date (DD/MM/YYYY) or press Enter to keep current: ")
+            new_time = input("Enter new time (HH:MM) or press Enter to keep current: ")
+            new_hall = input("Enter new exam hall or press Enter to keep current: ")
+            if new_date:
+                entry[1] = new_date
+            if new_time:
+                entry[2] = new_time
+            if new_hall:
+                entry[3] = new_hall
+            found = True
+            print("Exam Schedule Updated!")
+    if found:
+        update_exam_schedule("examschedule.txt", exam_schedule)
+        print("\nUpdated exam schedule saved successfully.")
+    else:
+        print("Class not found in the exam schedule.")
+
+#checking for overlapping
+def check_exam_conflicts(exam_schedule):
+    conflicts = []
+    for i in range(len(exam_schedule)):
+        for j in range(i + 1, len(exam_schedule)):
+            if (exam_schedule[i][1] == exam_schedule[j][1] and  # Same date
+                    exam_schedule[i][2] == exam_schedule[j][2] and  # Same time
+                    exam_schedule[i][3] == exam_schedule[j][3]):  # Same hall
+                conflicts.append((exam_schedule[i], exam_schedule[j]))
+
+    return conflicts
+
+#resolve overlapping
+def resolve_exam_conflicts(conflicts, exam_schedule):
+    if conflicts:
+        print("\nConflicting Exam Schedules Found:")
+        conflict_number = 1
+        for exam1, exam2 in conflicts:
+            print(f"{conflict_number}. Exam 1: {exam1}, Exam 2: {exam2}") #display conflicted ones only
+            conflict_number += 1
+
+        resolve = input("\nDo you want to resolve conflicts? (yes/no): ").lower()
+        if resolve == "yes":
+            conflict_number = 1
+            for exam1, exam2 in conflicts:
+                print(f"\nResolving Conflict {conflict_number}:")
+                print(f"Current Exams: {exam1} and {exam2}")
+                new_hall = input("Enter a new exam hall for one of them or 'skip': ")
+                if new_hall.lower() != "skip":
+                    exam1[3] = new_hall
+                    print("Exam Hall Updated!")
+                conflict_number += 1
+            update_exam_schedule("examschedule.txt", exam_schedule)
+            print("\nUpdated exam schedule saved successfully.")
+    else:
+        print("No exam conflicts detected.")
+
+#admin exam menu
+def admin_exam_manager():
+    while True:
+        print("\n-------------------------------------------- Admin Schedule Manager --------------------------------------------"
+              "\n1. View Exam Schedule\n2. Check and Resolve Exam Conflicts\n3. Manually Update Exam Schedule\n4. Exit")
+        choice = input("Enter your choice: ")
+        if choice == "1":
+            print("\nExam Schedule:")
+            view_exam_schedule("examschedule.txt")
+        elif choice == "2":
+            exam_schedule = load_exam_schedule("examschedule.txt")
+            conflicts = check_exam_conflicts(exam_schedule)
+            resolve_exam_conflicts(conflicts, exam_schedule)
+        elif choice == "3":
+            exam_schedule = load_exam_schedule("examschedule.txt")
+            manually_update_exam_schedule(exam_schedule)
+        elif choice == "4":
+            scheduling_menu()
+        else:
+            print("Invalid choice. Please try again.")
+
+
+#scheduling menu
+def scheduling_menu():
+    schedule_menu = ("\n-------------------------------------------- Welcome to Scheduling Menu --------------------------------------------\n"
+                   "Please enter desired choice [1-4]\n1. Class Schedule\n2. Exam Schedule\n3. Back to Administrator Menu")
+    print(schedule_menu)
+    while True:
+        try:
+            schedule_menu_choice = int(input("Option : "))
+            if 1 <= schedule_menu_choice <= 3:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-3 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+        # schedule menu choices
+    if schedule_menu_choice == 1:
+        admin_schedule_manager()
+    elif schedule_menu_choice == 2:
+        admin_exam_manager()
+    else:
+        admin_menu()
+
+#report generation menu
+def report_generation_menu():
+    print ("\n-------------------------------------------- Welcome to Report Generation Menu --------------------------------------------\n"
+                   "Please enter desired choice [1-4]\n1. Academic Performance\n2. Attendance\n3. Financial\n4. Back to Administrator Menu")
+    while True:
+        try:
+            rep_gen_menu_choice = int(input("Option : "))
+            if 1 <= rep_gen_menu_choice <= 4:
+                break  # exit loop and enter options
+            else:
+                print("invalid option, try again between 1-4 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # report generation menu choices
+    if rep_gen_menu_choice == 1:
+        print_student_report("grades.txt")
+    elif rep_gen_menu_choice == 2:
+        attendance_report_manager()
+    elif rep_gen_menu_choice == 3:
+        financial_report()
+    else:
+        admin_menu()
+
+#get attendance data
+def load_attendance_data(file_path):
+    attendance_records = []
+    with open(file_path, "r") as file:
+        next(file)  # Skip header
+        for line in file:
+            class_code, student_id, attendance_mark = line.strip().split("|")
+            attendance_records.append((class_code, student_id, int(attendance_mark)))
+    return attendance_records
+
+#student attendance
+def get_student_attendance(file_path, student_id):
+    attendance_data = load_attendance_data(file_path)
+    student_attendance = [entry for entry in attendance_data if entry[1] == student_id]
+
+    if student_attendance:
+        print(f"\nAttendance Record for Student {student_id}:")
+        for entry in student_attendance:
+            status = entry[2]
+            print(f"Class: {entry[0]}, Attendance: {status}")
+    else:
+        print("No records found for the given student ID.\n")
+
+#attendance report menu
+def attendance_report_manager():
+    while True:
+        print("\n-------------------------------------------- Attendance Report Menu --------------------------------------------\n1. Check Student Attendance\n2. Back to report generation menu")
+        choice = input("Enter your choice: ")
+        if choice == "1":
+            student_id = input("Enter Student ID: ").strip()
+            get_student_attendance("Attendance.txt", student_id)
+        elif choice == "2":
+            report_generation_menu()
+        else:
+            print("Invalid choice. Please try again.")
+
+
+#get event expenses
+def read_event_expenses(filename, report_date):
+    events = []
+    total_expense = 0
+    try:
+        with open(filename, "r") as file:
+            for line in file:
+                data = line.strip().split("|")
+                if len(data) < 4:
+                    continue
+                cost = data[-1].replace("RM", "")
+                date = data[2]
+                try:
+                    cost_value = int(cost)
+                except ValueError:
+                    print(f"Skipping invalid event entry: {line.strip()}")
+                    continue
+               # checking dates manually to ensure report is generated for expenses after report generation date
+                try:
+                    rd, rm, ry = report_date.split("-")
+                    d, m, y = date.split("-")
+                    rd, rm, ry = int(rd), int(rm), int(ry)
+                    d, m, y = int(d), int(m), int(y)
+                    if (y, m, d) < (ry, rm, rd):  # Compare event date with report date
+                        total_expense += cost_value
+                        events.append(data)
+                except ValueError:
+                    print(f"Skipping invalid date format: {line.strip()}")
+        return events, total_expense
+    except FileNotFoundError:
+        print("Event file not found.")
+        return [], 0
+
+# total revenue calculation
+def calculate_total_revenue(student_file, fixed_fee=5000):
+    student_count = 0
+    try:
+        with open(student_file, "r") as file:
+            for line in file:
+                data = line.strip().split("|")
+                if len(data) < 2:
+                    continue
+                student_count += 1  # Count students
+        total_revenue = student_count * fixed_fee
+        return total_revenue
+    except FileNotFoundError:
+        print("Student file not found.")
+        return 0
+
+#calculate employee salary (for teachers and staff)
+def calculate_employee_salaries(staff_file, teacher_file,admin_file):
+    staff_count = 0
+    teacher_count = 0
+    admin_count = 0
+    try:
+        with open(staff_file, "r") as file:
+            for line in file:
+                if line.strip():
+                    staff_count += 1  # Count staff members
+    except FileNotFoundError:
+        print("Staff file not found.")
+    try:
+        with open(teacher_file, "r") as file:
+            for line in file:
+                if line.strip():
+                    teacher_count += 1  # Count teachers
+    except FileNotFoundError:
+        print("Teacher file not found.")
+
+    try:
+        with open(admin_file, "r") as file:
+            for line in file:
+                if line.strip():
+                    admin_count += 1  # Count admin
+    except FileNotFoundError:
+        print("Admin file not found.")
+
+    # Salary assumption
+    staff_salary = staff_count * 3000
+    teacher_salary = teacher_count * 4000
+    admin_salary = admin_count * 4000
+
+    total_salaries = staff_salary + teacher_salary + admin_salary
+    return total_salaries
+
+#financial report generation
+def generate_financial_report(events_file, student_file, staff_file, teacher_file,admin_file, report_date):
+    events, total_event_expense = read_event_expenses(events_file, report_date)
+    total_revenue = calculate_total_revenue(student_file, fixed_fee=5000)
+    total_salary_expense = calculate_employee_salaries(staff_file, teacher_file,admin_file)
+    total_expenses = total_event_expense + total_salary_expense
+    net_balance = total_revenue - total_expenses
+    report = f"""
+    ============================================
+                   Financial Report
+    ============================================
+    Report Date: {report_date}
+    -------------- REVENUE --------------
+    Total Revenue (Student Fees): RM{total_revenue:,}
+    -------------------------------------
+    **Total Revenue: RM{total_revenue:,}**
+    -------------- EXPENSES --------------
+    Total Employee Salaries: RM{total_salary_expense:,}
+    Total Event Expenses: RM{total_event_expense:,}
+    -------------------------------------
+    **Total Expenses: RM{total_expenses:,}**
+    -------------- SUMMARY --------------
+    **Net Balance: RM{net_balance:,}** {"(Surplus)" if net_balance > 0 else "(Deficit)"}
+    ============================================
+    """
+    print(report)
+
+#financial report
+def financial_report():
+    report_date = input("Enter report generation date (DD-MM-YYYY): ")
+    generate_financial_report("events.txt", "student.txt", "staff.txt", "teacher.txt","admin.txt", report_date)
+    report_generation_menu()
+
+# Generate chat file name according to IDs that are chatting
+def get_chat_filename(admin_user, user2):
+    return f"{admin_user}_{user2}.txt" if admin_user < user2 else f"{user2}_{admin_user}.txt"
+
+# Check if chat file exists
+def check_chat_existence(filename):
+    try:
+        with open(filename, "r"):
+            print("Chat found!\n")
+            return True
+    except FileNotFoundError:
+        return False
+
+# Display chat history
+def view_chat(filename):
+    try:
+        with open(filename, "r") as file:
+            print("\nChat History\n")
+            print(file.read().strip() or "[No messages yet]")  # If chat file exists but no messages are sent
+    except FileNotFoundError:
+        print("Chat file not found!")
+
+# Add more chats
+def chat_more(filename, user1):
+    try:
+        with open(filename, "r") as file:
+            print("\nChat History\n")
+            print(file.read().strip() or "[No messages yet]")  # Display previous messages before adding new ones
+    except FileNotFoundError:
+        print("Chat file not found!")
+
+    with open(filename, "a") as file:  # Open in append mode to add new messages
+        while True:
+            message = input("Enter message (or type 'q' to stop chatting): ").strip()
+            if message.lower() == "q":
+                print("Exiting chat...")
+                return  # Exit function properly
+            file.write(f"{user1} : {message}\n")
+
+# Erase chat history
+def erase_chat(filename):
+    try:
+        with open(filename, "r") as file:
+            print("\nChat History\n")
+            print(file.read().strip() or "[No messages yet]")
+    except FileNotFoundError:
+        print("Chat file not found!")
+        admin_menu()
+
+    choice = input("Are you sure you want to erase your chat history? (Y/N): ").strip().upper()
+    while True:
+        if choice == "Y":
+            with open(filename, "w") as file:
+                file.write("")  # Clear file content
+            print("Chat history erased.")
+            admin_menu()
+        elif choice == "N":
+            print("Exiting chat...")
+            admin_menu()
+        else:
+            print("Invalid option, try again.")
+            choice = input("Are you sure you want to erase your chat history? (Y/N): ").strip().upper()
+            admin_menu()
+
+# Function to check if an ID exists in any of the role files
+def id_exists(user_id, teacher="teacher.txt", staff="staff.txt", admin="admin.txt"):
+    files = [teacher, staff, admin]  # List of files to check
+    for file in files:
+        try:
+            with open(file, "r") as f:
+                lines = f.readlines()
+                for line in lines:
+                    id_data = line.strip().split("|")
+                    if id_data[0] == user_id:
+                        return True  # ID found
+        except FileNotFoundError:
+            continue  # If a file doesn't exist, move to the next one
+    return False  # ID not found in any file
+
+# Get sender and receiver info
+def get_sender_receiver(teacher="teacher.txt", staff="staff.txt", admin="admin.txt"):
+    while True:
+        print("\n--- Obtaining Sender & Receiver Information ---")
+        user1 = admin_user
+        user2 = input("Who would you like to chat with? (Enter ID or type 'q' to quit): ").strip()
+        if user2.lower() == "q":
+            print("Exiting...")
+            admin_menu()
+
+        if id_exists(user1, teacher, staff, admin) and id_exists(user2, teacher, staff, admin):
+            print("Users verified! Entering chatroom...\n")
+            chatroom_menu(user1, user2)  # Proceed to chat
+        else:
+            print("One or both user IDs do not exist. Please try again.")
+
+
+# Chatroom menu (Loop added)
+def chatroom_menu(user1, user2):
+    filename = get_chat_filename(user1, user2)
+
+    # Create a new chat if it doesn't exist
+    if not check_chat_existence(filename):
+        create = input("\nNo chat found. Would you like to create a new chat? (Y/N): ").strip().upper()
+        if create == "Y":
+            open(filename, "w").close()  # Creates empty file
+            print("New chat created!")
+        else:
+            print("Chat creation cancelled. Returning to main menu...")
+            admin_menu()
+
+    # Chatroom menu loop
+    while True:
+        print(
+            "\n----------------------------- Welcome to Chatroom -----------------------------\n"
+            "Please enter desired operation [1-4]:\n"
+            "1. View chat\n2. Send a message\n3. Delete chat history\n4. Exit to main menu")
+
+        while True:
+            try:
+                chatroom_menu_choice = int(input("Option: "))
+                if 1 <= chatroom_menu_choice <= 4:
+                    break  # Valid choice, exit loop
+                else:
+                    print("Invalid option, try again between 1-4 only.")
+            except ValueError:
+                print("Invalid input, enter a number.")
+
+        if chatroom_menu_choice == 1:
+            view_chat(filename)
+        elif chatroom_menu_choice == 2:
+            chat_more(filename, user1)
+        elif chatroom_menu_choice == 3:
+            erase_chat(filename)
+        else:
+            print("Returning to obtain sender receiver id...\n")
+            return  # Exit back to get_sender_receiver
+
+
+#log in
+def admin_login(admin_login_file="admin_login.txt"):
+    print("Welcome to Admin Portal!")
+    max_attempts = 3
+    attempts = 0
+    while attempts < max_attempts:
+        username = input("Please enter username:").strip()
+        password = input("Please enter password:").strip()
+        scrambled_password = scramble_password(password)
+        with open (admin_login_file,"r") as ad_login:
+            for line in ad_login:
+                stored_username, stored_password= line.strip().split("|") #splits the data with |
+                if stored_username == username and stored_password== scrambled_password: #matches data in text file
+                    print (f"Login successful! Welcome {username}")
+
+                    return True,username
+
+        # increase attempt count by 1
+        attempts += 1
+        remaining_attempts = max_attempts - attempts
+        print(f"Login failed. Invalid username, password, or role.")
+
+        # if attempts remaining are less than 0
+        if remaining_attempts > 0:
+            print(f"You have {remaining_attempts} attempt(s) remaining.\n")
+        else:
+            print("Maximum login attempts reached. Access denied.")
+        # if all credentials entered are wrong after 3 tries
+    return False
+
+
+#main admin menu
+def admin_menu():
+    print ("\n--------------------------------------------------------------------------------------- Welcome to Administrator Menu ---------------------------------------------------------------------------------------\n"
+              "Please enter desired operation [1-6]\n1. System Administration\n2. Student Management\n3. Course Management\n4. Class Schedule\n5. Report Generation\n6. Chatroom\n7. Exit program")
+
+    #loop main menu until a desired input is received
+    while True :
+        try :
+            admin_menu_choice = int(input("Option : "))
+            if 1<= admin_menu_choice <=7:
+                break #exit loop and enter options
+            else:
+                print("invalid option, try again between 1-7 only")
+        except ValueError:
+            print("invalid input, enter an integer")
+
+    # main admin menu choices
+    if admin_menu_choice == 1:
+        system_admin_menu()
+    elif admin_menu_choice == 2:
+        student_management_menu()
+    elif admin_menu_choice == 3:
+        course_management_menu()
+    elif admin_menu_choice == 4:
+        scheduling_menu()
+    elif admin_menu_choice == 5:
+        report_generation_menu()
+    elif admin_menu_choice == 6:
+        get_sender_receiver()
+    else:
+        print ("Thank you for using admin portal!\nExiting program...")
+        exit()
+
+login_success, admin_user = admin_login("admin_login.txt")
+
+if login_success:
+    print(f"Welcome, {admin_user}!")
+    admin_menu()
+else:
+    print("Login failed.")
+
+
+

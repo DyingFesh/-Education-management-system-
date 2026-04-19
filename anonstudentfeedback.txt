@@ -1,0 +1,31 @@
+while True:
+    print("EDUCATION MANAGEMENT SYSTEM")
+    print("\n1. Administrator")
+    print("2. Student")
+    print("3. Teacher")
+    print("4. Staff")
+
+    try:
+        choice = int(input("Please select your role: "))
+    except ValueError:
+        print("Invalid option. Input has to be a number between 1-4. Please try again.\n")
+        continue
+
+    if choice == 1:
+        from Admin import admin_login
+        admin_login()
+
+    elif choice == 2:
+        from Student import studentlogin
+        studentlogin()
+
+    elif choice == 3:
+        from Teacher import teacher_login
+        teacher_login()
+
+    elif choice == 4:
+        from Staff import staff_login
+        staff_login()
+    else:
+        print("Invalid option. Please try again.\n")
+
